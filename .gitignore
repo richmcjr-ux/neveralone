@@ -1,0 +1,31 @@
+# LocalWP environment
+conf/
+logs/
+.localbackupaddonignore.txt
+
+# WordPress root/runtime files
+app/public/.htaccess
+app/public/wp-config.php
+app/public/wp-admin/
+app/public/wp-includes/
+app/public/*.php
+app/public/*.txt
+app/public/*.html
+
+# WordPress content runtime files
+app/public/wp-content/index.php
+app/public/wp-content/uploads/
+app/public/wp-content/cache/
+app/public/wp-content/upgrade/
+app/public/wp-content/backup*/
+app/public/wp-content/litespeed/
+app/public/wp-content/mu-plugins/
+app/sql/
+
+# Ignore all plugins by default, then allow Never Alone Core.
+app/public/wp-content/plugins/*
+!app/public/wp-content/plugins/never-alone-core/
+!app/public/wp-content/plugins/never-alone-core/**
+
+# Ignore themes for now.
+app/public/wp-content/themes/
