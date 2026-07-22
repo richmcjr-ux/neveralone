@@ -40,8 +40,8 @@ get_header();
 				<h2><?php esc_html_e( 'Log in to access your dashboard.', 'never-alone' ); ?></h2>
 				<p><?php esc_html_e( 'Your dashboard is where Never Alone keeps your squad updates, player status, invites, and account progress together.', 'never-alone' ); ?></p>
 				<div class="na-dashboard-login-actions">
-					<a class="na-dashboard-button na-dashboard-button-primary" href="<?php echo esc_url( $login_url ); ?>"><?php esc_html_e( 'Log In', 'never-alone' ); ?></a>
-					<a class="na-dashboard-button na-dashboard-button-secondary" href="<?php echo esc_url( $register_url ); ?>"><?php esc_html_e( 'Create Account', 'never-alone' ); ?></a>
+					<a class="na-dashboard-button na-dashboard-button-primary" href="<?php echo esc_url( $login_url ); ?>"><?php echo na_theme_button_content( __( 'Log In', 'never-alone' ), 'id-card' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-dashboard-button na-dashboard-button-secondary" href="<?php echo esc_url( $register_url ); ?>"><?php echo na_theme_button_content( __( 'Create Account', 'never-alone' ), 'plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				</div>
 			</div>
 		<?php else : ?>

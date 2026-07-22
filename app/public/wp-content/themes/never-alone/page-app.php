@@ -58,8 +58,8 @@ get_header();
 				<h1 class="na-app-title"><?php esc_html_e( 'Launch Never Alone', 'never-alone' ); ?></h1>
 				<p class="na-app-copy"><?php esc_html_e( 'Log in or create an account to join lobbies, find squads, track your player status, and stay connected with your community.', 'never-alone' ); ?></p>
 				<div class="na-app-actions">
-					<a class="na-app-action" href="<?php echo esc_url( $login_url ); ?>"><?php esc_html_e( 'Log In', 'never-alone' ); ?></a>
-					<a class="na-app-action" href="<?php echo esc_url( $register_url ); ?>"><?php esc_html_e( 'Create Account', 'never-alone' ); ?></a>
+					<a class="na-app-action" href="<?php echo esc_url( $login_url ); ?>"><?php echo na_theme_button_content( __( 'Log In', 'never-alone' ), 'id-card' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-app-action" href="<?php echo esc_url( $register_url ); ?>"><?php echo na_theme_button_content( __( 'Create Account', 'never-alone' ), 'plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				</div>
 			</section>
 		<?php else : ?>
@@ -73,8 +73,8 @@ get_header();
 				</h1>
 				<p class="na-app-copy"><?php esc_html_e( 'Your mobile home for lobbies, squads, and community updates.', 'never-alone' ); ?></p>
 				<div class="na-app-account-actions">
-					<a class="na-app-action" href="<?php echo esc_url( $dashboard_url ); ?>"><?php esc_html_e( 'Open Dashboard', 'never-alone' ); ?></a>
-					<a class="na-app-action na-app-logout-button na-logout-button" href="<?php echo esc_url( $logout_url ); ?>"><?php esc_html_e( 'Log Out', 'never-alone' ); ?></a>
+					<a class="na-app-action" href="<?php echo esc_url( $dashboard_url ); ?>"><?php echo na_theme_button_content( __( 'Open Dashboard', 'never-alone' ), 'dashboard' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-app-action na-app-logout-button na-logout-button" href="<?php echo esc_url( $logout_url ); ?>"><?php echo na_theme_button_content( __( 'Log Out', 'never-alone' ), 'logout' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				</div>
 			</section>
 
@@ -82,7 +82,7 @@ get_header();
 				<h2><?php esc_html_e( 'Welcome', 'never-alone' ); ?></h2>
 				<p><?php esc_html_e( 'You are ready to jump into live sessions and connect with players fast.', 'never-alone' ); ?></p>
 				<div class="na-app-actions">
-					<a class="na-app-action" href="<?php echo esc_url( $dashboard_url ); ?>"><?php esc_html_e( 'Open Dashboard', 'never-alone' ); ?></a>
+					<a class="na-app-action" href="<?php echo esc_url( $dashboard_url ); ?>"><?php echo na_theme_button_content( __( 'Open Dashboard', 'never-alone' ), 'dashboard' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				</div>
 			</section>
 
@@ -105,7 +105,7 @@ get_header();
 				<section class="na-app-card" aria-label="<?php esc_attr_e( 'Quick actions', 'never-alone' ); ?>">
 					<h2><?php esc_html_e( 'Quick actions', 'never-alone' ); ?></h2>
 					<div class="na-app-grid">
-						<a class="na-app-action" href="<?php echo esc_url( $create_lobby_url ); ?>"><span class="na-app-action-icon" aria-hidden="true">+</span><?php esc_html_e( 'Create Lobby', 'never-alone' ); ?></a>
+						<a class="na-app-action" href="<?php echo esc_url( $create_lobby_url ); ?>"><?php echo na_theme_button_content( __( 'Create Lobby', 'never-alone' ), 'crosshair' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 						<a class="na-app-action" href="<?php echo esc_url( $matchmaking_url ); ?>"><span class="na-app-action-icon" aria-hidden="true">◉</span><?php esc_html_e( 'Find Players', 'never-alone' ); ?></a>
 						<a class="na-app-action" href="<?php echo esc_url( $friends_url ); ?>"><span class="na-app-action-icon" aria-hidden="true">👥</span><?php esc_html_e( 'Friends', 'never-alone' ); ?></a>
 						<a class="na-app-action" href="<?php echo esc_url( $avatars_url ); ?>"><span class="na-app-action-icon" aria-hidden="true">🧑</span><?php esc_html_e( 'Avatar', 'never-alone' ); ?></a>
@@ -130,8 +130,8 @@ get_header();
 				<h2><?php esc_html_e( 'Install Never Alone', 'never-alone' ); ?></h2>
 				<p class="na-app-copy"><?php esc_html_e( 'Add Never Alone to your home screen for faster access to lobbies, squad alerts, and player status.', 'never-alone' ); ?></p>
 				<div class="na-app-install-actions">
-					<button class="na-app-action" id="na-install-app-button" type="button"><?php esc_html_e( 'Install App', 'never-alone' ); ?></button>
-					<button class="na-app-action na-app-action-muted" id="na-install-dismiss-button" type="button"><?php esc_html_e( 'Dismiss', 'never-alone' ); ?></button>
+					<button class="na-app-action" id="na-install-app-button" type="button"><?php echo na_theme_button_content( __( 'Install App', 'never-alone' ), 'download' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+					<button class="na-app-action na-app-action-muted" id="na-install-dismiss-button" type="button"><?php echo na_theme_button_content( __( 'Dismiss', 'never-alone' ), 'x-circle' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 				</div>
 				<p class="na-app-copy na-app-ios-copy"><?php esc_html_e( 'On iPhone, tap Share, then Add to Home Screen.', 'never-alone' ); ?></p>
 			</section>

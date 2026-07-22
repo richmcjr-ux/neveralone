@@ -135,9 +135,9 @@ get_header();
 				<h1 class="na-games-title"><?php esc_html_e( 'Games', 'never-alone' ); ?></h1>
 				<p class="na-games-copy"><?php esc_html_e( 'Find lobbies, squad up, and connect with players across VR and cross-platform games.', 'never-alone' ); ?></p>
 				<div class="na-games-actions">
-					<a class="na-games-button na-games-button-primary" href="<?php echo esc_url( $lobbies_url ); ?>"><?php esc_html_e( 'Browse Lobbies', 'never-alone' ); ?></a>
-					<a class="na-games-button na-games-button-secondary" href="<?php echo esc_url( $find_players_url ); ?>"><?php esc_html_e( 'Find Players', 'never-alone' ); ?></a>
-					<a class="na-games-button na-games-button-ghost" href="<?php echo esc_url( $create_lobby_url ); ?>"><?php esc_html_e( 'Create Lobby', 'never-alone' ); ?></a>
+					<a class="na-games-button na-games-button-primary" href="<?php echo esc_url( $lobbies_url ); ?>"><?php echo na_theme_button_content( __( 'Browse Lobbies', 'never-alone' ), 'eye' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-games-button na-games-button-secondary" href="<?php echo esc_url( $find_players_url ); ?>"><?php echo na_theme_button_content( __( 'Find Players', 'never-alone' ), 'search' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-games-button na-games-button-ghost" href="<?php echo esc_url( $create_lobby_url ); ?>"><?php echo na_theme_button_content( __( 'Create Lobby', 'never-alone' ), 'crosshair' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				</div>
 			</div>
 			<div class="na-games-hero-stats" aria-label="<?php esc_attr_e( 'Never Alone games highlights', 'never-alone' ); ?>">
@@ -268,8 +268,8 @@ get_header();
 					<p class="na-games-cta-copy"><?php esc_html_e( 'Open your app hub or create a fresh lobby for the next squad.', 'never-alone' ); ?></p>
 				</div>
 				<div class="na-games-cta-actions">
-					<a class="na-games-button na-games-button-primary" href="<?php echo esc_url( $app_url ); ?>"><?php esc_html_e( 'Open App', 'never-alone' ); ?></a>
-					<a class="na-games-button na-games-button-secondary" href="<?php echo esc_url( $create_lobby_url ); ?>"><?php esc_html_e( 'Create Lobby', 'never-alone' ); ?></a>
+					<a class="na-games-button na-games-button-primary" href="<?php echo esc_url( $app_url ); ?>"><?php echo na_theme_button_content( __( 'Open App', 'never-alone' ), 'dashboard' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-games-button na-games-button-secondary" href="<?php echo esc_url( $create_lobby_url ); ?>"><?php echo na_theme_button_content( __( 'Create Lobby', 'never-alone' ), 'crosshair' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				</div>
 			<?php else : ?>
 				<div>
@@ -278,8 +278,8 @@ get_header();
 					<p class="na-games-cta-copy"><?php esc_html_e( 'Create a free account to join lobbies, send friend requests, and save your favorite games.', 'never-alone' ); ?></p>
 				</div>
 				<div class="na-games-cta-actions">
-					<a class="na-games-button na-games-button-primary" href="<?php echo esc_url( $register_url ); ?>"><?php esc_html_e( 'Create Account', 'never-alone' ); ?></a>
-					<a class="na-games-button na-games-button-secondary" href="<?php echo esc_url( $login_url ); ?>"><?php esc_html_e( 'Log In', 'never-alone' ); ?></a>
+					<a class="na-games-button na-games-button-primary" href="<?php echo esc_url( $register_url ); ?>"><?php echo na_theme_button_content( __( 'Create Account', 'never-alone' ), 'plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-games-button na-games-button-secondary" href="<?php echo esc_url( $login_url ); ?>"><?php echo na_theme_button_content( __( 'Log In', 'never-alone' ), 'id-card' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				</div>
 			<?php endif; ?>
 		</section>

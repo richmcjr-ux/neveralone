@@ -325,23 +325,23 @@ if ( $na_primary_menu_location ) {
 			<?php if ( is_user_logged_in() ) : ?>
 				<?php if ( ! $na_primary_menu_has_create_lobby ) : ?>
 					<a class="na-header-cta na-header-button na-header-button-primary" href="<?php echo esc_url( $na_create_lobby_url ); ?>">
-						<?php esc_html_e( 'Create Lobby', 'never-alone' ); ?>
+						<?php echo na_theme_button_content( __( 'Create Lobby', 'never-alone' ), 'crosshair' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</a>
 				<?php endif; ?>
 				<?php if ( ! $na_primary_menu_has_logout ) : ?>
 					<a class="na-header-button na-logout-button na-header-button-logout" href="<?php echo esc_url( $na_logout_url ); ?>">
-						<?php esc_html_e( 'Log Out', 'never-alone' ); ?>
+						<?php echo na_theme_button_content( __( 'Log Out', 'never-alone' ), 'logout' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</a>
 				<?php endif; ?>
 			<?php else : ?>
 				<?php if ( ! $na_primary_menu_has_login ) : ?>
 					<a class="na-header-login na-header-button" href="<?php echo esc_url( $na_login_url ); ?>">
-						<?php esc_html_e( 'Login', 'never-alone' ); ?>
+						<?php echo na_theme_button_content( __( 'Login', 'never-alone' ), 'id-card' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</a>
 				<?php endif; ?>
 				<?php if ( ! $na_primary_menu_has_register ) : ?>
 					<a class="na-header-login na-header-button na-header-button-secondary" href="<?php echo esc_url( $na_create_account_url ); ?>">
-						<?php esc_html_e( 'Create Account', 'never-alone' ); ?>
+						<?php echo na_theme_button_content( __( 'Create Account', 'never-alone' ), 'plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</a>
 				<?php endif; ?>
 			<?php endif; ?>
@@ -378,17 +378,17 @@ if ( $na_primary_menu_location ) {
 			<div class="na-mobile-menu-actions">
 				<?php if ( is_user_logged_in() ) : ?>
 					<?php if ( ! $na_primary_menu_has_create_lobby ) : ?>
-						<a class="na-header-button na-header-button-primary" href="<?php echo esc_url( $na_create_lobby_url ); ?>"><?php esc_html_e( 'Create Lobby', 'never-alone' ); ?></a>
+						<a class="na-header-button na-header-button-primary" href="<?php echo esc_url( $na_create_lobby_url ); ?>"><?php echo na_theme_button_content( __( 'Create Lobby', 'never-alone' ), 'crosshair' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					<?php endif; ?>
 					<?php if ( ! $na_primary_menu_has_logout ) : ?>
-						<a class="na-header-button na-logout-button na-header-button-logout" href="<?php echo esc_url( $na_logout_url ); ?>"><?php esc_html_e( 'Log Out', 'never-alone' ); ?></a>
+						<a class="na-header-button na-logout-button na-header-button-logout" href="<?php echo esc_url( $na_logout_url ); ?>"><?php echo na_theme_button_content( __( 'Log Out', 'never-alone' ), 'logout' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					<?php endif; ?>
 				<?php else : ?>
 					<?php if ( ! $na_primary_menu_has_login ) : ?>
-						<a class="na-header-button" href="<?php echo esc_url( $na_login_url ); ?>"><?php esc_html_e( 'Login', 'never-alone' ); ?></a>
+						<a class="na-header-button" href="<?php echo esc_url( $na_login_url ); ?>"><?php echo na_theme_button_content( __( 'Login', 'never-alone' ), 'id-card' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					<?php endif; ?>
 					<?php if ( ! $na_primary_menu_has_register ) : ?>
-						<a class="na-header-button na-header-button-secondary" href="<?php echo esc_url( $na_create_account_url ); ?>"><?php esc_html_e( 'Create Account', 'never-alone' ); ?></a>
+						<a class="na-header-button na-header-button-secondary" href="<?php echo esc_url( $na_create_account_url ); ?>"><?php echo na_theme_button_content( __( 'Create Account', 'never-alone' ), 'plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					<?php endif; ?>
 				<?php endif; ?>
 			</div>

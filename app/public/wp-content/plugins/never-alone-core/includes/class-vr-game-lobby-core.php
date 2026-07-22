@@ -386,6 +386,281 @@ final class VR_Game_Lobby_Core {
 		}
 	}
 
+	public static function render_icon( string $icon_key, array $args = array() ): string {
+		$icon_key = self::normalize_icon_key( $icon_key );
+		$svg      = self::get_icon_svg_markup( $icon_key );
+
+		if ( '' === $svg ) {
+			return '';
+		}
+
+		$classes = array( 'na-icon', 'na-icon--' . sanitize_html_class( $icon_key ) );
+
+		if ( ! empty( $args['class'] ) ) {
+			$extra_classes = preg_split( '/\s+/', (string) $args['class'] );
+			foreach ( (array) $extra_classes as $extra_class ) {
+				$extra_class = sanitize_html_class( $extra_class );
+				if ( '' !== $extra_class ) {
+					$classes[] = $extra_class;
+				}
+			}
+		}
+
+		return sprintf(
+			'<svg class="%1$s" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">%2$s</svg>',
+			esc_attr( implode( ' ', array_unique( $classes ) ) ),
+			$svg
+		);
+	}
+
+	private static function render_button_content( string $label, string $icon_key = '' ): string {
+		$label    = sanitize_text_field( $label );
+		$icon_key = $icon_key ? self::normalize_icon_key( $icon_key ) : self::get_icon_key_for_button_label( $label );
+		$icon     = self::render_icon( $icon_key );
+
+		return sprintf(
+			'<span class="na-button__icon">%1$s</span><span class="na-button__label">%2$s</span>',
+			$icon,
+			esc_html( $label )
+		);
+	}
+
+	private static function normalize_icon_key( string $icon_key ): string {
+		$icon_key = sanitize_key( $icon_key );
+		$aliases  = array(
+			'grid'              => 'dashboard',
+			'command-center'    => 'dashboard',
+			'lobbies'           => 'lobby',
+			'create-lobby'      => 'crosshair',
+			'view-lobby'        => 'eye',
+			'join-lobby'        => 'enter',
+			'play'              => 'enter',
+			'cancel'            => 'x-circle',
+			'cancel-lobby'      => 'x-circle',
+			'reopen-lobby'      => 'refresh',
+			'start-raid'        => 'timer',
+			'end-raid'          => 'stop',
+			'users'             => 'friends',
+			'invite-friends'    => 'user-plus',
+			'share'             => 'user-plus',
+			'radar'             => 'search',
+			'find-players'      => 'search',
+			'match-profile'     => 'id-card',
+			'profile'           => 'id-card',
+			'user'              => 'id-card',
+			'squads'            => 'squad',
+			'shield-users'      => 'squad',
+			'create-squad'      => 'shield-plus',
+			'manage-squad'      => 'settings',
+			'squad-leaderboard' => 'trophy',
+			'star'              => 'rewards',
+			'xp'                => 'lightning',
+			'points'            => 'coin',
+			'trophy-clips'      => 'video',
+			'submit-clip'       => 'upload',
+			'broadcast'         => 'creator',
+			'creator-dashboard' => 'creator',
+			'creator-hub'       => 'creator',
+			'streamer-program'  => 'creator',
+			'creator-app'       => 'form-check',
+			'apply'             => 'form-check',
+			'sparkles-users'    => 'sparkles',
+			'shopping-bag'      => 'gear',
+			'gear-store'        => 'gear',
+			'official-gear'     => 'gear',
+			'creator-gear'      => 'gear',
+			'squad-gear'        => 'gear',
+			'life-ring'         => 'support',
+			'help'              => 'support',
+			'copy-link'         => 'copy',
+			'guidelines'        => 'shield-check',
+			'community'         => 'shield-check',
+			'chart'             => 'tradepilot',
+			'candles'           => 'tradepilot',
+			'external-arrow'    => 'external',
+			'logout-arrow'      => 'logout',
+			'locked'            => 'lock',
+		);
+
+		return $aliases[ $icon_key ] ?? $icon_key;
+	}
+
+	private static function get_icon_key_for_button_label( string $label, string $fallback = 'external' ): string {
+		$label = strtolower( wp_strip_all_tags( $label ) );
+
+		if ( false !== strpos( $label, 'tradepilot' ) ) {
+			return 'tradepilot';
+		}
+
+		if ( false !== strpos( $label, 'calendar' ) ) {
+			return 'calendar';
+		}
+
+		if ( false !== strpos( $label, 'marketing' ) ) {
+			return 'megaphone';
+		}
+
+		if ( false !== strpos( $label, 'log out' ) || false !== strpos( $label, 'logout' ) ) {
+			return 'logout';
+		}
+
+		if ( false !== strpos( $label, 'log in' ) || false !== strpos( $label, 'login' ) || false !== strpos( $label, 'account' ) ) {
+			return 'id-card';
+		}
+
+		if ( false !== strpos( $label, 'download' ) || false !== strpos( $label, 'installer' ) || false !== strpos( $label, 'apk' ) ) {
+			return 'download';
+		}
+
+		if ( false !== strpos( $label, 'create lobby' ) ) {
+			return 'crosshair';
+		}
+
+		if ( false !== strpos( $label, 'join lobby' ) ) {
+			return 'enter';
+		}
+
+		if ( false !== strpos( $label, 'view lobby' ) || false !== strpos( $label, 'browse open lobbies' ) || false !== strpos( $label, 'back to lobbies' ) ) {
+			return 'eye';
+		}
+
+		if ( false !== strpos( $label, 'start raid' ) ) {
+			return 'timer';
+		}
+
+		if ( false !== strpos( $label, 'end raid' ) ) {
+			return 'stop';
+		}
+
+		if ( false !== strpos( $label, 'cancel lobby' ) ) {
+			return 'x-circle';
+		}
+
+		if ( false !== strpos( $label, 'reopen lobby' ) ) {
+			return 'refresh';
+		}
+
+		if ( false !== strpos( $label, 'invite' ) ) {
+			return 'user-plus';
+		}
+
+		if ( false !== strpos( $label, 'friend' ) || false !== strpos( $label, 'players' ) ) {
+			return 'friends';
+		}
+
+		if ( false !== strpos( $label, 'match profile' ) || false !== strpos( $label, 'profile' ) || false !== strpos( $label, 'avatar' ) ) {
+			return 'id-card';
+		}
+
+		if ( false !== strpos( $label, 'create squad' ) ) {
+			return 'shield-plus';
+		}
+
+		if ( false !== strpos( $label, 'manage squad' ) || false !== strpos( $label, 'edit' ) || false !== strpos( $label, 'settings' ) ) {
+			return 'settings';
+		}
+
+		if ( false !== strpos( $label, 'squad' ) ) {
+			return false !== strpos( $label, 'leaderboard' ) ? 'trophy' : 'squad';
+		}
+
+		if ( false !== strpos( $label, 'leaderboard' ) || false !== strpos( $label, 'reward' ) || false !== strpos( $label, 'trophy' ) || false !== strpos( $label, 'winner' ) ) {
+			return 'trophy';
+		}
+
+		if ( false !== strpos( $label, 'submit clip' ) || false !== strpos( $label, 'upload' ) ) {
+			return 'upload';
+		}
+
+		if ( false !== strpos( $label, 'clip' ) ) {
+			return 'video';
+		}
+
+		if ( false !== strpos( $label, 'creator' ) || false !== strpos( $label, 'streamer' ) || false !== strpos( $label, 'apply' ) ) {
+			return false !== strpos( $label, 'apply' ) ? 'form-check' : 'creator';
+		}
+
+		if ( false !== strpos( $label, 'gear' ) || false !== strpos( $label, 'shop' ) || false !== strpos( $label, 'store' ) || false !== strpos( $label, 'buy' ) ) {
+			return 'gear';
+		}
+
+		if ( false !== strpos( $label, 'support' ) || false !== strpos( $label, 'message' ) || false !== strpos( $label, 'help' ) ) {
+			return 'support';
+		}
+
+		if ( false !== strpos( $label, 'copy' ) ) {
+			return 'copy';
+		}
+
+		if ( false !== strpos( $label, 'rules' ) || false !== strpos( $label, 'guidelines' ) ) {
+			return 'shield-check';
+		}
+
+		if ( false !== strpos( $label, 'sitemap' ) ) {
+			return 'map';
+		}
+
+		if ( false !== strpos( $label, 'search' ) ) {
+			return 'search';
+		}
+
+		if ( false !== strpos( $label, 'upgrade' ) || false !== strpos( $label, 'premium' ) || false !== strpos( $label, 'membership' ) ) {
+			return 'lock';
+		}
+
+		if ( false !== strpos( $label, 'open' ) || false !== strpos( $label, 'launch' ) || false !== strpos( $label, 'view' ) || false !== strpos( $label, 'details' ) ) {
+			return 'external';
+		}
+
+		return self::normalize_icon_key( $fallback );
+	}
+
+	private static function get_icon_svg_markup( string $icon_key ): string {
+		$icons = array(
+			'dashboard'    => '<rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect>',
+			'lobby'        => '<path d="M12 3l8 5v8l-8 5-8-5V8z"></path><path d="M12 8v8"></path><path d="M8 10.5h8"></path>',
+			'crosshair'    => '<circle cx="12" cy="12" r="7"></circle><path d="M12 3v4"></path><path d="M12 17v4"></path><path d="M3 12h4"></path><path d="M17 12h4"></path><path d="M12 9v6"></path><path d="M9 12h6"></path>',
+			'plus'         => '<path d="M12 5v14"></path><path d="M5 12h14"></path>',
+			'eye'          => '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"></path><circle cx="12" cy="12" r="2.5"></circle>',
+			'enter'        => '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><path d="M10 17l5-5-5-5"></path><path d="M15 12H3"></path>',
+			'x-circle'     => '<circle cx="12" cy="12" r="9"></circle><path d="M15 9l-6 6"></path><path d="M9 9l6 6"></path>',
+			'refresh'      => '<path d="M20 6v5h-5"></path><path d="M4 18v-5h5"></path><path d="M18.5 9A7 7 0 0 0 6.2 6.8L4 9"></path><path d="M5.5 15A7 7 0 0 0 17.8 17.2L20 15"></path>',
+			'timer'        => '<circle cx="12" cy="13" r="7"></circle><path d="M12 13l3-2"></path><path d="M9 2h6"></path><path d="M12 6V2"></path>',
+			'stop'         => '<circle cx="12" cy="12" r="9"></circle><rect x="9" y="9" width="6" height="6" rx="1"></rect>',
+			'friends'      => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path>',
+			'user-plus'    => '<path d="M15 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><path d="M19 8v6"></path><path d="M16 11h6"></path>',
+			'search'       => '<circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>',
+			'id-card'      => '<rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="12" r="2"></circle><path d="M14 10h4"></path><path d="M14 14h3"></path><path d="M7 16c.7-1 3.3-1 4 0"></path>',
+			'squad'        => '<path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"></path><path d="M9 12h6"></path><path d="M9 16c1.8-1.5 4.2-1.5 6 0"></path><circle cx="12" cy="9" r="2"></circle>',
+			'shield-plus'  => '<path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"></path><path d="M12 8v8"></path><path d="M8 12h8"></path>',
+			'settings'     => '<circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.1 2.1-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V20h-3v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1-2.1-2.1.1-.1A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.5-1H3v-3h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1 2.1-2.1.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V4h3v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 2.1 2.1-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2v3h-.2a1.7 1.7 0 0 0-1.4 1z"></path>',
+			'trophy'       => '<path d="M8 4h8v4a4 4 0 0 1-8 0z"></path><path d="M8 6H5a2 2 0 0 0 2 4h1"></path><path d="M16 6h3a2 2 0 0 1-2 4h-1"></path><path d="M12 12v5"></path><path d="M9 21h6"></path><path d="M10 17h4"></path>',
+			'rewards'      => '<path d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"></path>',
+			'lightning'    => '<path d="M13 2L4 14h7l-1 8 9-12h-7z"></path>',
+			'coin'         => '<circle cx="12" cy="12" r="8"></circle><path d="M12 8v8"></path><path d="M9.5 10h3.5a2 2 0 0 1 0 4H10"></path>',
+			'video'        => '<rect x="3" y="6" width="13" height="12" rx="2"></rect><path d="M16 10l5-3v10l-5-3z"></path>',
+			'upload'       => '<path d="M12 16V4"></path><path d="M7 9l5-5 5 5"></path><path d="M4 20h16"></path>',
+			'creator'      => '<path d="M4 11v2a4 4 0 0 0 4 4h1"></path><path d="M20 11v2a4 4 0 0 1-4 4h-1"></path><path d="M8 7l8-3v16l-8-3z"></path><path d="M4 10h4"></path>',
+			'form-check'   => '<rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 8h8"></path><path d="M8 12h5"></path><path d="M8 16l2 2 5-5"></path>',
+			'sparkles'     => '<path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5z"></path><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"></path><path d="M5 13l.6 1.4L7 15l-1.4.6L5 17l-.6-1.4L3 15l1.4-.6z"></path>',
+			'gear'         => '<path d="M6 8h12l-1 12H7z"></path><path d="M9 8a3 3 0 0 1 6 0"></path><path d="M9 13h6"></path>',
+			'support'      => '<circle cx="12" cy="12" r="9"></circle><path d="M8.5 8.5a3.5 3.5 0 1 1 5.4 2.9c-1 .7-1.9 1.3-1.9 2.6"></path><path d="M12 18h.01"></path>',
+			'shield-check' => '<path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"></path><path d="M9 12l2 2 4-5"></path>',
+			'map'          => '<path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3z"></path><path d="M9 3v15"></path><path d="M15 6v15"></path>',
+			'tradepilot'   => '<path d="M4 19V5"></path><path d="M20 19H4"></path><path d="M7 15l3-3 3 2 5-7"></path><path d="M8 9v6"></path><path d="M14 10v5"></path><path d="M18 6v9"></path>',
+			'megaphone'    => '<path d="M3 11v3a2 2 0 0 0 2 2h2l4 4v-5l8-3V6l-8 3H5a2 2 0 0 0-2 2z"></path><path d="M19 6a4 4 0 0 1 0 6"></path>',
+			'calendar'     => '<rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4"></path><path d="M8 3v4"></path><path d="M3 10h18"></path><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path>',
+			'copy'         => '<rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>',
+			'download'     => '<path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 21h14"></path>',
+			'external'     => '<path d="M14 3h7v7"></path><path d="M21 3l-9 9"></path><path d="M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"></path>',
+			'logout'       => '<path d="M10 17l5-5-5-5"></path><path d="M15 12H3"></path><path d="M21 3v18"></path>',
+			'warning'      => '<path d="M12 3l10 18H2z"></path><path d="M12 9v5"></path><path d="M12 18h.01"></path>',
+			'lock'         => '<rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path>',
+		);
+
+		return $icons[ $icon_key ] ?? $icons['external'];
+	}
+
 	public static function filter_cron_schedules( array $schedules ): array {
 		if ( ! isset( $schedules['na_every_ten_minutes'] ) ) {
 			$schedules['na_every_ten_minutes'] = array(
@@ -2656,7 +2931,7 @@ final class VR_Game_Lobby_Core {
 				<h2><?php echo esc_html( $title ); ?></h2>
 				<p><?php echo esc_html( $message ); ?></p>
 				<?php if ( '' !== $button_label && '' !== $button_url ) : ?>
-					<a class="na-tradepilot-launch" href="<?php echo esc_url( $button_url ); ?>"><?php echo esc_html( $button_label ); ?></a>
+					<a class="na-tradepilot-launch" href="<?php echo esc_url( $button_url ); ?>"><?php echo self::render_button_content( $button_label ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				<?php endif; ?>
 			</div>
 		</section>
@@ -2710,13 +2985,13 @@ final class VR_Game_Lobby_Core {
 						<?php endif; ?>
 					</div>
 					<?php if ( '' !== $download_url ) : ?>
-						<a class="na-tradepilot-download-button" href="<?php echo esc_url( $protected_windows ); ?>"><?php esc_html_e( 'Download Windows Installer', 'never-alone-core' ); ?></a>
+						<a class="na-tradepilot-download-button" href="<?php echo esc_url( $protected_windows ); ?>"><?php echo self::render_button_content( __( 'Download Windows Installer', 'never-alone-core' ), 'download' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					<?php elseif ( self::current_user_can_manage_tradepilot() ) : ?>
 						<div class="na-tradepilot-download-warning"><?php esc_html_e( 'TradePilot Windows download URL is not configured.', 'never-alone-core' ); ?></div>
 					<?php else : ?>
 						<div class="na-tradepilot-download-warning"><?php esc_html_e( 'The Windows installer is being prepared.', 'never-alone-core' ); ?></div>
 					<?php endif; ?>
-					<a class="na-tradepilot-launch na-tradepilot-platform-card__secondary" href="#na-tradepilot-windows-setup"><?php esc_html_e( 'Setup Instructions', 'never-alone-core' ); ?></a>
+					<a class="na-tradepilot-launch na-tradepilot-platform-card__secondary" href="#na-tradepilot-windows-setup"><?php echo self::render_button_content( __( 'Setup Instructions', 'never-alone-core' ), 'support' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				</article>
 
 				<article class="na-tradepilot-platform-card na-tradepilot-platform-card--android">
@@ -2727,13 +3002,13 @@ final class VR_Game_Lobby_Core {
 					<?php endif; ?>
 					<?php if ( '' !== $android_url ) : ?>
 						<p><?php esc_html_e( 'Download the private Android APK when your device is ready for direct install testing.', 'never-alone-core' ); ?></p>
-						<a class="na-tradepilot-download-button" href="<?php echo esc_url( $protected_android ); ?>"><?php esc_html_e( 'Download Android APK', 'never-alone-core' ); ?></a>
+						<a class="na-tradepilot-download-button" href="<?php echo esc_url( $protected_android ); ?>"><?php echo self::render_button_content( __( 'Download Android APK', 'never-alone-core' ), 'download' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					<?php else : ?>
 						<p class="na-tradepilot-platform-card__notice"><?php esc_html_e( 'Android app coming soon.', 'never-alone-core' ); ?></p>
 					<?php endif; ?>
 					<p><?php esc_html_e( 'You can use the web app from Chrome.', 'never-alone-core' ); ?></p>
 					<?php if ( $web_app_available ) : ?>
-						<a class="na-tradepilot-launch na-tradepilot-platform-card__secondary" href="<?php echo esc_url( $app_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Open Web App', 'never-alone-core' ); ?></a>
+						<a class="na-tradepilot-launch na-tradepilot-platform-card__secondary" href="<?php echo esc_url( $app_url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo self::render_button_content( __( 'Open Web App', 'never-alone-core' ), 'external' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					<?php endif; ?>
 				</article>
 
@@ -2749,12 +3024,12 @@ final class VR_Game_Lobby_Core {
 						<li><?php esc_html_e( 'Tap Add to Home Screen.', 'never-alone-core' ); ?></li>
 					</ol>
 					<?php if ( $web_app_available ) : ?>
-						<a class="na-tradepilot-launch" href="<?php echo esc_url( $app_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Open Web App', 'never-alone-core' ); ?></a>
+						<a class="na-tradepilot-launch" href="<?php echo esc_url( $app_url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo self::render_button_content( __( 'Open Web App', 'never-alone-core' ), 'external' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					<?php else : ?>
 						<div class="na-tradepilot-download-warning"><?php esc_html_e( 'TradePilot web app URL has not been configured yet.', 'never-alone-core' ); ?></div>
 					<?php endif; ?>
 					<?php if ( '' !== $ios_url ) : ?>
-						<a class="na-tradepilot-launch na-tradepilot-platform-card__secondary" href="<?php echo esc_url( $ios_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Open TestFlight', 'never-alone-core' ); ?></a>
+						<a class="na-tradepilot-launch na-tradepilot-platform-card__secondary" href="<?php echo esc_url( $ios_url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo self::render_button_content( __( 'Open TestFlight', 'never-alone-core' ), 'external' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					<?php endif; ?>
 				</article>
 
@@ -2763,7 +3038,7 @@ final class VR_Game_Lobby_Core {
 					<h3><?php esc_html_e( 'Open TradePilot Web App', 'never-alone-core' ); ?></h3>
 					<p><?php esc_html_e( 'Launch TradePilot in a browser for paper-trading dashboards, strategy testing, and training tools.', 'never-alone-core' ); ?></p>
 					<?php if ( $web_app_available ) : ?>
-						<a class="na-tradepilot-launch" href="<?php echo esc_url( $app_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Launch TradePilot', 'never-alone-core' ); ?></a>
+						<a class="na-tradepilot-launch" href="<?php echo esc_url( $app_url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo self::render_button_content( __( 'Launch TradePilot', 'never-alone-core' ), 'tradepilot' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					<?php else : ?>
 						<div class="na-tradepilot-download-warning"><?php esc_html_e( 'TradePilot app URL has not been configured yet.', 'never-alone-core' ); ?></div>
 					<?php endif; ?>
@@ -2876,7 +3151,7 @@ final class VR_Game_Lobby_Core {
 							<?php if ( '' === $app_url ) : ?>
 								<p class="na-tradepilot-card__copy na-tradepilot-card__copy--notice"><?php esc_html_e( 'TradePilot app URL has not been configured yet.', 'never-alone-core' ); ?></p>
 							<?php elseif ( 'external_link' === $open_mode ) : ?>
-								<a class="na-tradepilot-launch" href="<?php echo esc_url( $app_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Launch TradePilot', 'never-alone-core' ); ?></a>
+								<a class="na-tradepilot-launch" href="<?php echo esc_url( $app_url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo self::render_button_content( __( 'Launch TradePilot', 'never-alone-core' ), 'tradepilot' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 							<?php else : ?>
 								<span class="na-tradepilot-badge"><?php esc_html_e( 'Embedded below', 'never-alone-core' ); ?></span>
 							<?php endif; ?>
@@ -2891,7 +3166,7 @@ final class VR_Game_Lobby_Core {
 			</div>
 
 			<?php if ( 'iframe_embed' === $open_mode && '' !== $app_url ) : ?>
-				<a class="na-tradepilot-launch na-tradepilot-mobile-launch" href="<?php echo esc_url( $app_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Open TradePilot', 'never-alone-core' ); ?></a>
+				<a class="na-tradepilot-launch na-tradepilot-mobile-launch" href="<?php echo esc_url( $app_url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo self::render_button_content( __( 'Open TradePilot', 'never-alone-core' ), 'tradepilot' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				<div class="na-tradepilot-iframe-wrap">
 					<iframe class="na-tradepilot-iframe" src="<?php echo esc_url( $app_url ); ?>" title="<?php esc_attr_e( 'TradePilot Crypto Assistant', 'never-alone-core' ); ?>" loading="lazy" referrerpolicy="no-referrer"></iframe>
 				</div>
@@ -2908,6 +3183,10 @@ final class VR_Game_Lobby_Core {
 
 	private static function get_tradepilot_sso_launch_url(): string {
 		return admin_url( 'admin-post.php?action=na_tradepilot_sso' );
+	}
+
+	private static function get_tradepilot_launch_url(): string {
+		return self::tradepilot_sso_plugin_is_active() ? self::get_tradepilot_sso_launch_url() : home_url( '/tradepilot/' );
 	}
 
 	private static function get_calendar_assistant_url(): string {
@@ -3006,10 +3285,10 @@ final class VR_Game_Lobby_Core {
 
 			<div class="na-calendar-assistant__actions">
 				<a class="na-calendar-assistant__button na-calendar-assistant__button--primary" href="<?php echo esc_url( home_url( '/dashboard/?na_dash_tab=special_access' ) ); ?>">
-					<?php esc_html_e( 'Back to Dashboard', 'never-alone-core' ); ?> <span aria-hidden="true">&rarr;</span>
+					<?php echo self::render_button_content( __( 'Back to Dashboard', 'never-alone-core' ), 'dashboard' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</a>
 				<a class="na-calendar-assistant__button na-calendar-assistant__button--ghost" href="<?php echo esc_url( add_query_arg( 'support_topic', 'calendar_assistant', home_url( '/support/' ) ) ); ?>">
-					<?php esc_html_e( 'Open Support', 'never-alone-core' ); ?> <span aria-hidden="true">&rarr;</span>
+					<?php echo self::render_button_content( __( 'Open Support', 'never-alone-core' ), 'support' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</a>
 			</div>
 		</section>
@@ -3028,7 +3307,7 @@ final class VR_Game_Lobby_Core {
 				<p><?php echo esc_html( $message ); ?></p>
 				<div class="na-calendar-assistant__actions">
 					<a class="na-calendar-assistant__button na-calendar-assistant__button--primary" href="<?php echo esc_url( $button_url ); ?>">
-						<?php echo esc_html( $button_label ); ?> <span aria-hidden="true">&rarr;</span>
+						<?php echo self::render_button_content( $button_label ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</a>
 				</div>
 			</div>
@@ -3046,8 +3325,8 @@ final class VR_Game_Lobby_Core {
 		$button_label = __( 'Log in to access TradePilot', 'never-alone-core' );
 
 		if ( $is_logged_in && $has_access ) {
-			$button_url   = self::get_tradepilot_sso_launch_url();
-			$button_label = __( 'Open TradePilot Dashboard', 'never-alone-core' );
+			$button_url   = self::get_tradepilot_launch_url();
+			$button_label = $sso_active ? __( 'Open TradePilot Dashboard', 'never-alone-core' ) : __( 'Open TradePilot Bonus Lab', 'never-alone-core' );
 		} elseif ( $is_logged_in ) {
 			$button_url   = home_url( '/premium/' );
 			$button_label = __( 'Upgrade to Premium', 'never-alone-core' );
@@ -3077,10 +3356,10 @@ final class VR_Game_Lobby_Core {
 			</div>
 			<div class="na-dashboard-tradepilot-card__actions">
 				<a class="na-user-dashboard__button na-dashboard-tradepilot-card__button" href="<?php echo esc_url( $button_url ); ?>">
-					<?php echo esc_html( $button_label ); ?>
+					<?php echo self::render_button_content( $button_label, $has_access ? 'tradepilot' : '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</a>
 				<?php if ( current_user_can( self::ADMIN_MENU_CAPABILITY ) && ! $sso_active ) : ?>
-					<span class="na-dashboard-tradepilot-card__warning"><?php esc_html_e( 'TradePilot SSO plugin is not active.', 'never-alone-core' ); ?></span>
+					<span class="na-dashboard-tradepilot-card__warning"><?php esc_html_e( 'TradePilot SSO plugin is not active. Opening the Bonus Lab fallback.', 'never-alone-core' ); ?></span>
 				<?php endif; ?>
 			</div>
 		</section>
@@ -3096,7 +3375,7 @@ final class VR_Game_Lobby_Core {
 			array(
 				'label'       => __( 'TradePilot Dashboard', 'never-alone-core' ),
 				'description' => __( 'Founder access to TradePilot tools.', 'never-alone-core' ),
-				'url'         => self::get_tradepilot_sso_launch_url(),
+				'url'         => self::get_tradepilot_launch_url(),
 			),
 			array(
 				'label'       => __( 'Marketing Command Center', 'never-alone-core' ),
@@ -3123,7 +3402,7 @@ final class VR_Game_Lobby_Core {
 							<p><?php echo esc_html( $tool['description'] ); ?></p>
 						</div>
 						<a class="na-user-dashboard__button na-founder-special-access__button" href="<?php echo esc_url( $tool['url'] ); ?>">
-							<?php echo esc_html( $tool['label'] ); ?>
+							<?php echo self::render_button_content( (string) $tool['label'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						</a>
 					</article>
 				<?php endforeach; ?>
@@ -4867,18 +5146,19 @@ final class VR_Game_Lobby_Core {
 			$buttons[] = sprintf(
 				'<a class="na-gear-button na-gear-button--external na-gear-card__primary na-gear-product-card__button" href="%1$s" target="_blank" rel="noopener noreferrer">%2$s</a>',
 				esc_url( self::get_gear_tracking_url( $post_id, $destination ) ),
-				esc_html( $external_label )
+				self::render_button_content( $external_label, 'gear' )
 			);
 			$buttons[] = sprintf(
 				'<a class="na-gear-button na-gear-button--native na-gear-card__secondary na-gear-product-card__button" href="%1$s">%2$s</a>',
 				esc_url( $product['permalink'] ?? get_permalink( $post_id ) ),
-				esc_html__( 'View Details', 'never-alone-core' )
+				self::render_button_content( __( 'View Details', 'never-alone-core' ), 'eye' )
 			);
 		} else {
+			$native_label = $button_label ?: __( 'View Details', 'never-alone-core' );
 			$buttons[] = sprintf(
 				'<a class="na-gear-button na-gear-button--native na-gear-card__primary na-gear-product-card__button" href="%1$s">%2$s</a>',
 				esc_url( $product['permalink'] ?? get_permalink( $post_id ) ),
-				esc_html( $button_label ?: __( 'View Details', 'never-alone-core' ) )
+				self::render_button_content( $native_label )
 			);
 		}
 
@@ -5034,9 +5314,9 @@ final class VR_Game_Lobby_Core {
 				<h2 class="na-gear-hero__title"><?php echo esc_html( $hero_title ); ?></h2>
 				<p class="na-gear-hero__copy"><?php echo esc_html( $hero_copy ); ?></p>
 				<div class="na-gear-hero__actions">
-					<a class="na-gear-button na-gear-button--external" href="<?php echo esc_url( home_url( '/official-gear/' ) ); ?>"><?php esc_html_e( 'Shop Official Gear', 'never-alone-core' ); ?></a>
-					<a class="na-gear-button na-gear-button--native" href="<?php echo esc_url( home_url( '/creator-gear/' ) ); ?>"><?php esc_html_e( 'Explore Creator Gear', 'never-alone-core' ); ?></a>
-					<a class="na-gear-button na-gear-button--native" href="<?php echo esc_url( home_url( '/squad-gear/' ) ); ?>"><?php esc_html_e( 'Squad Gear', 'never-alone-core' ); ?></a>
+					<a class="na-gear-button na-gear-button--external" href="<?php echo esc_url( home_url( '/official-gear/' ) ); ?>"><?php echo self::render_button_content( __( 'Shop Official Gear', 'never-alone-core' ), 'gear' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-gear-button na-gear-button--native" href="<?php echo esc_url( home_url( '/creator-gear/' ) ); ?>"><?php echo self::render_button_content( __( 'Explore Creator Gear', 'never-alone-core' ), 'creator' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-gear-button na-gear-button--native" href="<?php echo esc_url( home_url( '/squad-gear/' ) ); ?>"><?php echo self::render_button_content( __( 'Squad Gear', 'never-alone-core' ), 'squad' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				</div>
 				<div class="na-gear-hero__stats">
 					<span><?php esc_html_e( 'Official Drops', 'never-alone-core' ); ?></span>
@@ -5097,7 +5377,7 @@ final class VR_Game_Lobby_Core {
 						<?php endforeach; ?>
 					</select>
 				</label>
-				<button class="na-gear-button na-gear-button--native" type="submit"><?php esc_html_e( 'Apply', 'never-alone-core' ); ?></button>
+				<button class="na-gear-button na-gear-button--native" type="submit"><?php echo self::render_button_content( __( 'Apply', 'never-alone-core' ), 'form-check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 			</form>
 		</div>
 		<?php
@@ -5167,8 +5447,8 @@ final class VR_Game_Lobby_Core {
 				<h1 class="na-gear-hero__title"><?php esc_html_e( 'Wear the Lobby', 'never-alone-core' ); ?></h1>
 				<p class="na-gear-hero__copy"><?php esc_html_e( 'Official Never Alone gear. Creator drops. Squad collections. Built for the lobby.', 'never-alone-core' ); ?></p>
 				<div class="na-gear-hero__actions">
-					<a class="na-gear-button na-gear-button--external" href="<?php echo esc_url( add_query_arg( 'gear_category', 'official-never-alone-gear', home_url( '/gear/' ) ) ); ?>"><?php esc_html_e( 'Shop Official Gear', 'never-alone-core' ); ?></a>
-					<a class="na-gear-button na-gear-button--native" href="#na-gear-creators"><?php esc_html_e( 'Browse Collections', 'never-alone-core' ); ?></a>
+					<a class="na-gear-button na-gear-button--external" href="<?php echo esc_url( add_query_arg( 'gear_category', 'official-never-alone-gear', home_url( '/gear/' ) ) ); ?>"><?php echo self::render_button_content( __( 'Shop Official Gear', 'never-alone-core' ), 'gear' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-gear-button na-gear-button--native" href="#na-gear-creators"><?php echo self::render_button_content( __( 'Browse Collections', 'never-alone-core' ), 'eye' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				</div>
 				<div class="na-gear-hero__trust">
 					<span><?php esc_html_e( 'Authentic Quality', 'never-alone-core' ); ?></span>
@@ -5273,7 +5553,7 @@ final class VR_Game_Lobby_Core {
 				<span><?php esc_html_e( 'Collection', 'never-alone-core' ); ?></span>
 				<h2><?php echo esc_html( $title ); ?></h2>
 				<p><?php echo esc_html( $copy ); ?></p>
-				<a class="na-gear-button na-gear-button--native" href="<?php echo esc_url( $button_url ); ?>"><?php echo esc_html( $button_label ); ?></a>
+				<a class="na-gear-button na-gear-button--native" href="<?php echo esc_url( $button_url ); ?>"><?php echo self::render_button_content( $button_label ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 			</div>
 			<div class="na-gear-product-row">
 				<?php if ( $products ) : ?>
@@ -5322,7 +5602,7 @@ final class VR_Game_Lobby_Core {
 				<span><?php esc_html_e( 'Marketplace', 'never-alone-core' ); ?></span>
 				<h2><?php esc_html_e( 'Creator Collections', 'never-alone-core' ); ?></h2>
 				<p><?php esc_html_e( 'Exclusive drops from your favorite creators.', 'never-alone-core' ); ?></p>
-				<a class="na-gear-button na-gear-button--native" href="<?php echo esc_url( add_query_arg( 'gear_category', 'creator-gear', home_url( '/gear/' ) ) ); ?>"><?php esc_html_e( 'Explore Creators', 'never-alone-core' ); ?></a>
+				<a class="na-gear-button na-gear-button--native" href="<?php echo esc_url( add_query_arg( 'gear_category', 'creator-gear', home_url( '/gear/' ) ) ); ?>"><?php echo self::render_button_content( __( 'Explore Creators', 'never-alone-core' ), 'creator' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 			</div>
 			<div class="na-gear-creator-grid">
 				<?php foreach ( array_slice( array_values( $groups ), 0, 4 ) as $group ) : ?>
@@ -5372,7 +5652,7 @@ final class VR_Game_Lobby_Core {
 				<span><?php esc_html_e( 'Team Drops', 'never-alone-core' ); ?></span>
 				<h2><?php esc_html_e( 'Squad Gear', 'never-alone-core' ); ?></h2>
 				<p><?php esc_html_e( 'Coordinated. Unified. Unstoppable.', 'never-alone-core' ); ?></p>
-				<a class="na-gear-button na-gear-button--native" href="<?php echo esc_url( home_url( '/create-squad/' ) ); ?>"><?php esc_html_e( 'Build Your Squad', 'never-alone-core' ); ?></a>
+				<a class="na-gear-button na-gear-button--native" href="<?php echo esc_url( home_url( '/create-squad/' ) ); ?>"><?php echo self::render_button_content( __( 'Build Your Squad', 'never-alone-core' ), 'shield-plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 			</div>
 			<div class="na-gear-squad-grid">
 				<?php foreach ( array_slice( array_values( $groups ), 0, 4 ) as $group ) : ?>
@@ -5499,7 +5779,7 @@ final class VR_Game_Lobby_Core {
 					<h3 class="na-gear-empty__title"><?php echo esc_html( $empty_message ?: __( 'The first drops are loading into the armory.', 'never-alone-core' ) ); ?></h3>
 					<p class="na-gear-empty__copy"><?php esc_html_e( 'Check back soon for official gear, creator collections, and squad drops.', 'never-alone-core' ); ?></p>
 					<?php if ( current_user_can( self::ADMIN_MENU_CAPABILITY ) ) : ?>
-						<a class="na-gear-button na-gear-button--native" href="<?php echo esc_url( admin_url( 'post-new.php?post_type=' . self::GEAR_PRODUCT_POST_TYPE ) ); ?>"><?php esc_html_e( 'Add Gear Product', 'never-alone-core' ); ?></a>
+						<a class="na-gear-button na-gear-button--native" href="<?php echo esc_url( admin_url( 'post-new.php?post_type=' . self::GEAR_PRODUCT_POST_TYPE ) ); ?>"><?php echo self::render_button_content( __( 'Add Gear Product', 'never-alone-core' ), 'plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					<?php endif; ?>
 				</div>
 			<?php endif; ?>
@@ -5830,11 +6110,11 @@ final class VR_Game_Lobby_Core {
 				</div>
 			</div>
 			<div class="na-dashboard-gear-card__actions">
-				<a class="na-user-dashboard__button" href="<?php echo esc_url( home_url( '/gear/' ) ); ?>"><?php esc_html_e( 'Open Gear Store', 'never-alone-core' ); ?></a>
-				<a class="na-user-dashboard__button na-user-dashboard__button--secondary" href="<?php echo esc_url( home_url( '/official-gear/' ) ); ?>"><?php esc_html_e( 'Official Gear', 'never-alone-core' ); ?></a>
-				<a class="na-user-dashboard__button na-user-dashboard__button--secondary" href="<?php echo esc_url( home_url( '/creator-gear/' ) ); ?>"><?php esc_html_e( 'Creator Gear', 'never-alone-core' ); ?></a>
+				<a class="na-user-dashboard__button" href="<?php echo esc_url( home_url( '/gear/' ) ); ?>"><?php echo self::render_button_content( __( 'Open Gear Store', 'never-alone-core' ), 'gear' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+				<a class="na-user-dashboard__button na-user-dashboard__button--secondary" href="<?php echo esc_url( home_url( '/official-gear/' ) ); ?>"><?php echo self::render_button_content( __( 'Official Gear', 'never-alone-core' ), 'gear' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+				<a class="na-user-dashboard__button na-user-dashboard__button--secondary" href="<?php echo esc_url( home_url( '/creator-gear/' ) ); ?>"><?php echo self::render_button_content( __( 'Creator Gear', 'never-alone-core' ), 'creator' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				<?php if ( $manageable_squad ) : ?>
-					<a class="na-user-dashboard__button na-user-dashboard__button--secondary" href="<?php echo esc_url( home_url( '/squad-gear/' ) ); ?>"><?php esc_html_e( 'Squad Gear', 'never-alone-core' ); ?></a>
+					<a class="na-user-dashboard__button na-user-dashboard__button--secondary" href="<?php echo esc_url( home_url( '/squad-gear/' ) ); ?>"><?php echo self::render_button_content( __( 'Squad Gear', 'never-alone-core' ), 'squad' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				<?php endif; ?>
 			</div>
 			<div class="na-dashboard-gear-card__notes">
@@ -5882,8 +6162,8 @@ final class VR_Game_Lobby_Core {
 				<?php endif; ?>
 			</div>
 			<div class="na-creator-gear-card__actions">
-				<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/creator-gear/' ) ); ?>"><?php esc_html_e( 'View Creator Gear', 'never-alone-core' ); ?></a>
-				<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/creator-profile-editor/' ) ); ?>"><?php esc_html_e( 'Update Creator Profile', 'never-alone-core' ); ?></a>
+				<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/creator-gear/' ) ); ?>"><?php echo self::render_button_content( __( 'View Creator Gear', 'never-alone-core' ), 'creator' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+				<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/creator-profile-editor/' ) ); ?>"><?php echo self::render_button_content( __( 'Update Creator Profile', 'never-alone-core' ), 'settings' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 			</div>
 		</section>
 		<?php
@@ -5918,7 +6198,7 @@ final class VR_Game_Lobby_Core {
 				<?php echo esc_html( $can_request ? __( 'Request squad gear setup or connect an approved team storefront.', 'never-alone-core' ) : __( 'Squad Gear is available for Plus, Pro, Creator HQ, and admins.', 'never-alone-core' ) ); ?>
 			</p>
 			<a class="na-squad-button <?php echo esc_attr( $button_class ); ?>" href="<?php echo esc_url( $can_request ? home_url( '/support/?topic=squad-gear' ) : home_url( '/membership/' ) ); ?>">
-				<?php echo esc_html( $can_request ? __( 'Request Squad Gear', 'never-alone-core' ) : __( 'View Membership', 'never-alone-core' ) ); ?>
+				<?php echo self::render_button_content( $can_request ? __( 'Request Squad Gear', 'never-alone-core' ) : __( 'View Membership', 'never-alone-core' ), $can_request ? 'squad' : 'lock' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			</a>
 		</section>
 		<?php
@@ -10948,8 +11228,8 @@ final class VR_Game_Lobby_Core {
 					<h2><?php esc_html_e( 'Log in to submit Trophy Clips', 'never-alone-core' ); ?></h2>
 					<p><?php esc_html_e( 'Create an account or log in to share your best gameplay moments.', 'never-alone-core' ); ?></p>
 					<div class="na-trophy-clip-actions">
-						<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/login/' ) ); ?>"><?php esc_html_e( 'Log In', 'never-alone-core' ); ?></a>
-						<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/register/' ) ); ?>"><?php esc_html_e( 'Create Account', 'never-alone-core' ); ?></a>
+						<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/login/' ) ); ?>"><?php echo self::render_button_content( __( 'Log In', 'never-alone-core' ), 'id-card' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+						<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/register/' ) ); ?>"><?php echo self::render_button_content( __( 'Create Account', 'never-alone-core' ), 'plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					</div>
 				</div>
 			<?php elseif ( self::trophy_clip_user_uploads_disabled( get_current_user_id() ) ) : ?>
@@ -10958,7 +11238,7 @@ final class VR_Game_Lobby_Core {
 				<div class="na-clip-premium-gate">
 					<h2><?php esc_html_e( 'Trophy Clip submissions are available for Plus and Pro members.', 'never-alone-core' ); ?></h2>
 					<p><?php esc_html_e( 'Upgrade to submit gameplay clips, compete for votes, and earn Squad Points toward merch, premium lobby banners, avatars, and future rewards.', 'never-alone-core' ); ?></p>
-					<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/membership/' ) ); ?>"><?php esc_html_e( 'Upgrade to Plus', 'never-alone-core' ); ?></a>
+					<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/membership/' ) ); ?>"><?php echo self::render_button_content( __( 'Upgrade to Plus', 'never-alone-core' ), 'lock' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				</div>
 			<?php else : ?>
 				<form class="na-submit-clip-form" method="post" enctype="multipart/form-data">
@@ -11035,7 +11315,7 @@ final class VR_Game_Lobby_Core {
 						<strong><?php esc_html_e( 'Winner rewards', 'never-alone-core' ); ?></strong>
 						<p><?php esc_html_e( 'Winning clips can earn XP, Squad Points, badges, merch rewards, premium lobby banners, avatar cosmetics, and future rewards.', 'never-alone-core' ); ?></p>
 					</div>
-					<button class="na-trophy-clip-button" type="submit"><?php esc_html_e( 'Submit Trophy Clip', 'never-alone-core' ); ?></button>
+					<button class="na-trophy-clip-button" type="submit"><?php echo self::render_button_content( __( 'Submit Trophy Clip', 'never-alone-core' ), 'upload' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 				</form>
 			<?php endif; ?>
 		</section>
@@ -11087,7 +11367,7 @@ final class VR_Game_Lobby_Core {
 						<p class="na-trophy-clips__kicker"><?php esc_html_e( 'Premium Trophy Clips', 'never-alone-core' ); ?></p>
 						<h2><?php echo 'winners' === $show || 'winner' === $show ? esc_html__( 'Clip Winners', 'never-alone-core' ) : esc_html__( 'Community Trophy Clips', 'never-alone-core' ); ?></h2>
 					</div>
-					<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/submit-clip/' ) ); ?>"><?php esc_html_e( 'Submit Clip', 'never-alone-core' ); ?></a>
+					<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/submit-clip/' ) ); ?>"><?php echo self::render_button_content( __( 'Submit Clip', 'never-alone-core' ), 'upload' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				</header>
 				<div class="na-trophy-clips-grid">
 					<?php if ( $query->have_posts() ) : ?>
@@ -11925,15 +12205,15 @@ final class VR_Game_Lobby_Core {
 				<span><?php esc_html_e( 'Winner Badge', 'never-alone-core' ); ?></span>
 			</div>
 			<div class="na-trophy-clip-actions">
-				<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/trophy-clips/' ) ); ?>"><?php esc_html_e( 'View Clips', 'never-alone-core' ); ?></a>
+				<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/trophy-clips/' ) ); ?>"><?php echo self::render_button_content( __( 'View Clips', 'never-alone-core' ), 'video' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				<?php if ( ! self::trophy_clip_submissions_enabled() ) : ?>
 					<span class="na-clip-status-pill"><?php esc_html_e( 'Submissions Paused', 'never-alone-core' ); ?></span>
 				<?php elseif ( $is_blocked ) : ?>
 					<span class="na-clip-status-pill"><?php esc_html_e( 'Submissions Restricted', 'never-alone-core' ); ?></span>
 				<?php elseif ( $can_submit ) : ?>
-					<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/submit-clip/' ) ); ?>"><?php esc_html_e( 'Submit Clip', 'never-alone-core' ); ?></a>
+					<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/submit-clip/' ) ); ?>"><?php echo self::render_button_content( __( 'Submit Clip', 'never-alone-core' ), 'upload' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				<?php else : ?>
-					<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/membership/' ) ); ?>"><?php esc_html_e( 'Upgrade to Plus', 'never-alone-core' ); ?></a>
+					<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/membership/' ) ); ?>"><?php echo self::render_button_content( __( 'Upgrade to Plus', 'never-alone-core' ), 'lock' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				<?php endif; ?>
 			</div>
 		</section>
@@ -12444,7 +12724,7 @@ final class VR_Game_Lobby_Core {
 					<p class="na-trophy-clips__kicker"><?php esc_html_e( 'Trophy Clips', 'never-alone-core' ); ?></p>
 					<h3><?php esc_html_e( 'Creator Highlights', 'never-alone-core' ); ?></h3>
 				</div>
-				<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/submit-clip/' ) ); ?>"><?php esc_html_e( 'Submit Trophy Clip', 'never-alone-core' ); ?></a>
+				<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/submit-clip/' ) ); ?>"><?php echo self::render_button_content( __( 'Submit Trophy Clip', 'never-alone-core' ), 'upload' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 			</div>
 			<div class="na-creator-clip-summary">
 				<span><?php echo esc_html( sprintf( __( '%s clips', 'never-alone-core' ), number_format_i18n( $stats['submitted'] ) ) ); ?></span>
@@ -12487,7 +12767,7 @@ final class VR_Game_Lobby_Core {
 					<p class="na-trophy-clips__kicker"><?php esc_html_e( 'Hosted Lobbies', 'never-alone-core' ); ?></p>
 					<h3><?php esc_html_e( 'Active Creator Lobbies', 'never-alone-core' ); ?></h3>
 				</div>
-				<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/lobbies/' ) ); ?>"><?php esc_html_e( 'View Lobbies', 'never-alone-core' ); ?></a>
+				<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/lobbies/' ) ); ?>"><?php echo self::render_button_content( __( 'View Lobbies', 'never-alone-core' ), 'eye' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 			</div>
 			<?php if ( $query->posts ) : ?>
 				<div class="na-creator-lobby-grid">
@@ -12501,7 +12781,7 @@ final class VR_Game_Lobby_Core {
 							<span class="na-creator-lobby-badge"><?php echo esc_html( self::get_lobby_creator_boost_label( $lobby_id ) ?: __( 'Creator Hosted', 'never-alone-core' ) ); ?></span>
 							<h4><a href="<?php echo esc_url( get_permalink( $lobby_id ) ); ?>"><?php echo esc_html( get_the_title( $lobby_id ) ); ?></a></h4>
 							<p><?php echo esc_html( sprintf( __( '%1$s - %2$s/%3$s players', 'never-alone-core' ), self::get_option_label( (string) self::get_lobby_meta_value( $lobby_id, '_game_name', 'game_name' ), self::get_game_options() ) ?: __( 'Game not set', 'never-alone-core' ), number_format_i18n( $current ), number_format_i18n( $max ) ) ); ?></p>
-							<a class="na-trophy-clip-button" href="<?php echo esc_url( get_permalink( $lobby_id ) ); ?>"><?php esc_html_e( 'Join Active Lobby', 'never-alone-core' ); ?></a>
+							<a class="na-trophy-clip-button" href="<?php echo esc_url( get_permalink( $lobby_id ) ); ?>"><?php echo self::render_button_content( __( 'Join Active Lobby', 'never-alone-core' ), 'enter' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 						</article>
 					<?php endforeach; ?>
 				</div>
@@ -12579,10 +12859,10 @@ final class VR_Game_Lobby_Core {
 						<?php endforeach; ?>
 					</div>
 					<div class="na-creator-profile-actions">
-						<a class="na-trophy-clip-button" href="<?php echo esc_url( self::get_creator_referral_link( $user_id ) ); ?>"><?php esc_html_e( 'Join Their Squad', 'never-alone-core' ); ?></a>
-						<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/lobbies/' ) ); ?>"><?php esc_html_e( 'View Lobbies', 'never-alone-core' ); ?></a>
+						<a class="na-trophy-clip-button" href="<?php echo esc_url( self::get_creator_referral_link( $user_id ) ); ?>"><?php echo self::render_button_content( __( 'Join Their Squad', 'never-alone-core' ), 'user-plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+						<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/lobbies/' ) ); ?>"><?php echo self::render_button_content( __( 'View Lobbies', 'never-alone-core' ), 'eye' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 						<?php if ( ! empty( $data['na_creator_featured_clip_url'] ) ) : ?>
-							<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( $data['na_creator_featured_clip_url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Featured Clip', 'never-alone-core' ); ?></a>
+							<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( $data['na_creator_featured_clip_url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php echo self::render_button_content( __( 'Featured Clip', 'never-alone-core' ), 'video' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 						<?php endif; ?>
 					</div>
 				</div>
@@ -12732,8 +13012,8 @@ final class VR_Game_Lobby_Core {
 				<div class="na-clip-premium-gate">
 					<h2><?php esc_html_e( 'Log in to edit your creator profile.', 'never-alone-core' ); ?></h2>
 					<div class="na-trophy-clip-actions">
-						<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/login/' ) ); ?>"><?php esc_html_e( 'Log In', 'never-alone-core' ); ?></a>
-						<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/register/' ) ); ?>"><?php esc_html_e( 'Create Account', 'never-alone-core' ); ?></a>
+						<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/login/' ) ); ?>"><?php echo self::render_button_content( __( 'Log In', 'never-alone-core' ), 'id-card' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+						<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/register/' ) ); ?>"><?php echo self::render_button_content( __( 'Create Account', 'never-alone-core' ), 'plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					</div>
 				</div>
 			<?php elseif ( self::is_user_banned( get_current_user_id() ) ) : ?>
@@ -12741,7 +13021,7 @@ final class VR_Game_Lobby_Core {
 			<?php elseif ( ! self::user_can_edit_creator_profile( $target_id ) ) : ?>
 				<div class="na-clip-premium-gate">
 					<h2><?php esc_html_e( 'Creator profile tools are available after your creator application is approved.', 'never-alone-core' ); ?></h2>
-					<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/creator-application/' ) ); ?>"><?php esc_html_e( 'Apply to Creator Program', 'never-alone-core' ); ?></a>
+					<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/creator-application/' ) ); ?>"><?php echo self::render_button_content( __( 'Apply to Creator Program', 'never-alone-core' ), 'form-check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				</div>
 			<?php else : ?>
 				<?php
@@ -12867,8 +13147,8 @@ final class VR_Game_Lobby_Core {
 						</label>
 					</div>
 					<div class="na-creator-profile-editor-actions">
-						<button class="na-trophy-clip-button" type="submit"><?php esc_html_e( 'Save Creator Profile', 'never-alone-core' ); ?></button>
-						<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( $data['public_profile_url'] ); ?>"><?php esc_html_e( 'View Public Profile', 'never-alone-core' ); ?></a>
+						<button class="na-trophy-clip-button" type="submit"><?php echo self::render_button_content( __( 'Save Creator Profile', 'never-alone-core' ), 'settings' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+						<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( $data['public_profile_url'] ); ?>"><?php echo self::render_button_content( __( 'View Public Profile', 'never-alone-core' ), 'eye' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					</div>
 				</form>
 			<?php endif; ?>
@@ -13102,8 +13382,8 @@ final class VR_Game_Lobby_Core {
 					<p class="na-trophy-clips__kicker"><?php esc_html_e( 'Creator Program', 'never-alone-core' ); ?></p>
 					<h2><?php esc_html_e( 'Log in to open your creator dashboard.', 'never-alone-core' ); ?></h2>
 					<div class="na-trophy-clip-actions">
-						<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/login/' ) ); ?>"><?php esc_html_e( 'Log In', 'never-alone-core' ); ?></a>
-						<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/register/' ) ); ?>"><?php esc_html_e( 'Create Account', 'never-alone-core' ); ?></a>
+						<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/login/' ) ); ?>"><?php echo self::render_button_content( __( 'Log In', 'never-alone-core' ), 'id-card' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+						<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/register/' ) ); ?>"><?php echo self::render_button_content( __( 'Create Account', 'never-alone-core' ), 'plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					</div>
 				</div>
 			<?php elseif ( self::is_user_banned( get_current_user_id() ) ) : ?>
@@ -13113,7 +13393,7 @@ final class VR_Game_Lobby_Core {
 					<p class="na-trophy-clips__kicker"><?php esc_html_e( 'Creator Program', 'never-alone-core' ); ?></p>
 					<h2><?php esc_html_e( 'Apply to become a Never Alone Creator.', 'never-alone-core' ); ?></h2>
 					<p><?php esc_html_e( 'Creators earn rewards for bringing squads, lobbies, events, and Trophy Clips into the Never Alone community.', 'never-alone-core' ); ?></p>
-					<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/creator-application/' ) ); ?>"><?php esc_html_e( 'Apply to Join', 'never-alone-core' ); ?></a>
+					<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/creator-application/' ) ); ?>"><?php echo self::render_button_content( __( 'Apply to Join', 'never-alone-core' ), 'form-check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				</div>
 			<?php else : ?>
 				<?php
@@ -13172,7 +13452,7 @@ final class VR_Game_Lobby_Core {
 							<span><?php echo $branding_complete ? esc_html__( 'Profile branding complete', 'never-alone-core' ) : esc_html__( 'Profile branding incomplete', 'never-alone-core' ); ?></span>
 							<small><?php esc_html_e( 'Avatar and banner help your creator cards stand out.', 'never-alone-core' ); ?></small>
 						</div>
-						<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/creator-profile-editor/' ) ); ?>"><?php esc_html_e( 'Edit Creator Profile', 'never-alone-core' ); ?></a>
+						<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/creator-profile-editor/' ) ); ?>"><?php echo self::render_button_content( __( 'Edit Creator Profile', 'never-alone-core' ), 'settings' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					</section>
 
 					<section class="na-creator-promo-tools">
@@ -13184,9 +13464,9 @@ final class VR_Game_Lobby_Core {
 							<div class="na-clip-notice na-clip-notice--error"><?php esc_html_e( 'Featured placement request could not be sent.', 'never-alone-core' ); ?></div>
 						<?php endif; ?>
 						<div class="na-creator-promo-tools__actions">
-							<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/create-lobby/' ) ); ?>"><?php esc_html_e( 'Create Lobby', 'never-alone-core' ); ?></a>
-							<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/submit-clip/' ) ); ?>"><?php esc_html_e( 'Submit Trophy Clip', 'never-alone-core' ); ?></a>
-							<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( $creator_profile['public_profile_url'] ); ?>"><?php esc_html_e( 'View Public Creator Profile', 'never-alone-core' ); ?></a>
+							<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/create-lobby/' ) ); ?>"><?php echo self::render_button_content( __( 'Create Lobby', 'never-alone-core' ), 'crosshair' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+							<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/submit-clip/' ) ); ?>"><?php echo self::render_button_content( __( 'Submit Trophy Clip', 'never-alone-core' ), 'upload' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+							<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( $creator_profile['public_profile_url'] ); ?>"><?php echo self::render_button_content( __( 'View Public Creator Profile', 'never-alone-core' ), 'eye' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 							<?php if ( $is_featured_creator ) : ?>
 								<span class="na-creator-featured-request"><?php esc_html_e( 'Featured placement active', 'never-alone-core' ); ?></span>
 							<?php elseif ( 'pending' === $featured_request ) : ?>
@@ -13195,7 +13475,7 @@ final class VR_Game_Lobby_Core {
 								<form method="post" class="na-creator-featured-request">
 									<?php wp_nonce_field( 'na_creator_featured_request', 'na_creator_featured_request_nonce' ); ?>
 									<input type="hidden" name="na_creator_featured_request_action" value="request">
-									<button class="na-trophy-clip-button na-trophy-clip-button--secondary" type="submit"><?php esc_html_e( 'Request Featured Placement', 'never-alone-core' ); ?></button>
+									<button class="na-trophy-clip-button na-trophy-clip-button--secondary" type="submit"><?php echo self::render_button_content( __( 'Request Featured Placement', 'never-alone-core' ), 'sparkles' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 								</form>
 							<?php endif; ?>
 						</div>
@@ -13242,11 +13522,11 @@ final class VR_Game_Lobby_Core {
 				</div>
 
 				<div class="na-creator-dashboard__actions">
-					<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/create-lobby/' ) ); ?>"><?php esc_html_e( 'Create Lobby', 'never-alone-core' ); ?></a>
-					<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/submit-clip/' ) ); ?>"><?php esc_html_e( 'Submit Trophy Clip', 'never-alone-core' ); ?></a>
-					<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/events/' ) ); ?>"><?php esc_html_e( 'Host Event', 'never-alone-core' ); ?></a>
-					<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/invite-friends/' ) ); ?>"><?php esc_html_e( 'Invite Friends', 'never-alone-core' ); ?></a>
-					<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/streamer-program/' ) ); ?>"><?php esc_html_e( 'View Streamer Program', 'never-alone-core' ); ?></a>
+					<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/create-lobby/' ) ); ?>"><?php echo self::render_button_content( __( 'Create Lobby', 'never-alone-core' ), 'crosshair' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/submit-clip/' ) ); ?>"><?php echo self::render_button_content( __( 'Submit Trophy Clip', 'never-alone-core' ), 'upload' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/events/' ) ); ?>"><?php echo self::render_button_content( __( 'Host Event', 'never-alone-core' ), 'calendar' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/invite-friends/' ) ); ?>"><?php echo self::render_button_content( __( 'Invite Friends', 'never-alone-core' ), 'user-plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/streamer-program/' ) ); ?>"><?php echo self::render_button_content( __( 'View Streamer Program', 'never-alone-core' ), 'creator' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				</div>
 
 				<div class="na-creator-reward-log">
@@ -13482,9 +13762,9 @@ final class VR_Game_Lobby_Core {
 						<h1 class="na-streamer-hero__title"><?php esc_html_e( 'Turn your lobbies into a following.', 'never-alone-core' ); ?></h1>
 						<p class="na-streamer-hero__copy"><?php esc_html_e( 'Host squads, bring your viewers into matches, earn rewards, promote your creator gear, and get featured across Never Alone.', 'never-alone-core' ); ?></p>
 						<div class="na-streamer-hero__actions">
-							<a class="na-streamer-button na-streamer-button--primary" href="<?php echo esc_url( home_url( '/creator-application/' ) ); ?>"><?php esc_html_e( 'Apply as Creator', 'never-alone-core' ); ?> <span aria-hidden="true">&rarr;</span></a>
-							<a class="na-streamer-button" href="<?php echo esc_url( home_url( '/creator-dashboard/' ) ); ?>"><?php esc_html_e( 'View Creator Dashboard', 'never-alone-core' ); ?> <span aria-hidden="true">&rarr;</span></a>
-							<a class="na-streamer-button na-streamer-button--ghost" href="<?php echo esc_url( home_url( '/streamer-rules/' ) ); ?>"><?php esc_html_e( 'See Rewards', 'never-alone-core' ); ?> <span aria-hidden="true">&rarr;</span></a>
+							<a class="na-streamer-button na-streamer-button--primary" href="<?php echo esc_url( home_url( '/creator-application/' ) ); ?>"><?php echo self::render_button_content( __( 'Apply as Creator', 'never-alone-core' ), 'form-check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+							<a class="na-streamer-button" href="<?php echo esc_url( home_url( '/creator-dashboard/' ) ); ?>"><?php echo self::render_button_content( __( 'View Creator Dashboard', 'never-alone-core' ), 'creator' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+							<a class="na-streamer-button na-streamer-button--ghost" href="<?php echo esc_url( home_url( '/streamer-rules/' ) ); ?>"><?php echo self::render_button_content( __( 'See Rewards', 'never-alone-core' ), 'trophy' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 						</div>
 						<div class="na-streamer-hero__notice">
 							<?php if ( ! is_user_logged_in() ) : ?>
@@ -13626,7 +13906,7 @@ final class VR_Game_Lobby_Core {
 						<p class="na-streamer-section__kicker"><?php esc_html_e( 'Creator Gear', 'never-alone-core' ); ?></p>
 						<h2><?php esc_html_e( 'Give your audience something to rep.', 'never-alone-core' ); ?></h2>
 						<p><?php esc_html_e( 'Connect Shopify, Etsy, or external product links. Feature creator drops inside Never Alone and track clicks from your creator dashboard.', 'never-alone-core' ); ?></p>
-						<a class="na-streamer-button na-streamer-button--primary" href="<?php echo esc_url( home_url( '/creator-gear/' ) ); ?>"><?php esc_html_e( 'Explore Creator Gear', 'never-alone-core' ); ?> <span aria-hidden="true">&rarr;</span></a>
+						<a class="na-streamer-button na-streamer-button--primary" href="<?php echo esc_url( home_url( '/creator-gear/' ) ); ?>"><?php echo self::render_button_content( __( 'Explore Creator Gear', 'never-alone-core' ), 'creator' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					</div>
 					<div class="na-streamer-grid na-streamer-gear__grid">
 						<?php foreach ( $gear_cards as $card ) : ?>
@@ -13642,9 +13922,9 @@ final class VR_Game_Lobby_Core {
 					<h2><?php esc_html_e( 'Ready to build beyond the stream?', 'never-alone-core' ); ?></h2>
 					<p><?php esc_html_e( 'Apply to join the Never Alone Creator Program and start turning your lobbies, clips, and community into something bigger.', 'never-alone-core' ); ?></p>
 					<div class="na-streamer-hero__actions">
-						<a class="na-streamer-button na-streamer-button--primary" href="<?php echo esc_url( home_url( '/creator-application/' ) ); ?>"><?php esc_html_e( 'Apply Now', 'never-alone-core' ); ?> <span aria-hidden="true">&rarr;</span></a>
-						<a class="na-streamer-button" href="<?php echo esc_url( home_url( '/streamer-rules/' ) ); ?>"><?php esc_html_e( 'View Creator Rules', 'never-alone-core' ); ?> <span aria-hidden="true">&rarr;</span></a>
-						<a class="na-streamer-button na-streamer-button--ghost" href="<?php echo esc_url( home_url( '/membership/' ) ); ?>"><?php esc_html_e( 'View Membership', 'never-alone-core' ); ?> <span aria-hidden="true">&rarr;</span></a>
+						<a class="na-streamer-button na-streamer-button--primary" href="<?php echo esc_url( home_url( '/creator-application/' ) ); ?>"><?php echo self::render_button_content( __( 'Apply Now', 'never-alone-core' ), 'form-check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+						<a class="na-streamer-button" href="<?php echo esc_url( home_url( '/streamer-rules/' ) ); ?>"><?php echo self::render_button_content( __( 'View Creator Rules', 'never-alone-core' ), 'shield-check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+						<a class="na-streamer-button na-streamer-button--ghost" href="<?php echo esc_url( home_url( '/membership/' ) ); ?>"><?php echo self::render_button_content( __( 'View Membership', 'never-alone-core' ), 'lock' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					</div>
 				</section>
 			</div>
@@ -13663,11 +13943,11 @@ final class VR_Game_Lobby_Core {
 			<?php if ( ! is_user_logged_in() ) : ?>
 				<div class="na-clip-premium-gate">
 					<h2><?php esc_html_e( 'Log in to apply for the Creator Program.', 'never-alone-core' ); ?></h2>
-					<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/login/' ) ); ?>"><?php esc_html_e( 'Log In', 'never-alone-core' ); ?></a>
+					<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/login/' ) ); ?>"><?php echo self::render_button_content( __( 'Log In', 'never-alone-core' ), 'id-card' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				</div>
 			<?php elseif ( self::current_user_is_creator() ) : ?>
 				<div class="na-clip-notice na-clip-notice--success"><?php esc_html_e( 'You are already in the Never Alone Creator Program.', 'never-alone-core' ); ?></div>
-				<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/creator-dashboard/' ) ); ?>"><?php esc_html_e( 'Open Creator Dashboard', 'never-alone-core' ); ?></a>
+				<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/creator-dashboard/' ) ); ?>"><?php echo self::render_button_content( __( 'Open Creator Dashboard', 'never-alone-core' ), 'creator' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 			<?php else : ?>
 				<?php
 				$current_user               = wp_get_current_user();
@@ -13701,8 +13981,8 @@ final class VR_Game_Lobby_Core {
 					<div class="na-creator-application-success na-clip-notice na-clip-notice--success">
 						<p><?php esc_html_e( 'Your creator application has been submitted. We will review it soon.', 'never-alone-core' ); ?></p>
 						<div class="na-trophy-clip-actions">
-							<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/creator-hub/' ) ); ?>"><?php esc_html_e( 'Open Creator Hub', 'never-alone-core' ); ?></a>
-							<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/streamer-program/' ) ); ?>"><?php esc_html_e( 'View Streamer Program', 'never-alone-core' ); ?></a>
+							<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/creator-hub/' ) ); ?>"><?php echo self::render_button_content( __( 'Open Creator Hub', 'never-alone-core' ), 'creator' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+							<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/streamer-program/' ) ); ?>"><?php echo self::render_button_content( __( 'View Streamer Program', 'never-alone-core' ), 'creator' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 						</div>
 					</div>
 				<?php elseif ( 'login' === $creator_application_status ) : ?>
@@ -13814,7 +14094,7 @@ final class VR_Game_Lobby_Core {
 							<?php $render_field_error( 'agreement' ); ?>
 						</label>
 					</div>
-					<button class="na-trophy-clip-button" type="submit"><?php esc_html_e( 'Submit Application', 'never-alone-core' ); ?></button>
+					<button class="na-trophy-clip-button" type="submit"><?php echo self::render_button_content( __( 'Submit Application', 'never-alone-core' ), 'form-check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 				</form>
 				<?php endif; ?>
 			<?php endif; ?>
@@ -13865,7 +14145,7 @@ final class VR_Game_Lobby_Core {
 					<p class="na-trophy-clips__kicker"><?php esc_html_e( 'Featured Creators', 'never-alone-core' ); ?></p>
 					<h2><?php esc_html_e( 'Featured Streamers', 'never-alone-core' ); ?></h2>
 				</div>
-				<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/creator-dashboard/' ) ); ?>"><?php esc_html_e( 'Creator Dashboard', 'never-alone-core' ); ?></a>
+				<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/creator-dashboard/' ) ); ?>"><?php echo self::render_button_content( __( 'Creator Dashboard', 'never-alone-core' ), 'creator' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 			</header>
 			<div class="na-featured-streamers__grid na-featured-streamers-grid">
 				<?php if ( $users ) : ?>
@@ -13918,9 +14198,9 @@ final class VR_Game_Lobby_Core {
 									</div>
 								<?php endif; ?>
 								<div class="na-featured-streamer-card__actions na-trophy-clip-actions">
-									<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( $profile['public_profile_url'] ); ?>"><?php esc_html_e( 'View Creator Profile', 'never-alone-core' ); ?></a>
+									<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( $profile['public_profile_url'] ); ?>"><?php echo self::render_button_content( __( 'View Creator Profile', 'never-alone-core' ), 'eye' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 									<?php if ( $active_lobby_id ) : ?>
-										<a class="na-trophy-clip-button" href="<?php echo esc_url( get_permalink( $active_lobby_id ) ); ?>"><?php esc_html_e( 'Join Active Lobby', 'never-alone-core' ); ?></a>
+										<a class="na-trophy-clip-button" href="<?php echo esc_url( get_permalink( $active_lobby_id ) ); ?>"><?php echo self::render_button_content( __( 'Join Active Lobby', 'never-alone-core' ), 'enter' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 									<?php endif; ?>
 								</div>
 							</div>
@@ -22774,7 +23054,7 @@ final class VR_Game_Lobby_Core {
 				</div>
 
 				<div class="na-support-form__actions">
-					<button class="na-support-submit" type="submit"><?php esc_html_e( 'Send Message', 'never-alone-core' ); ?></button>
+					<button class="na-support-submit" type="submit"><?php echo self::render_button_content( __( 'Send Message', 'never-alone-core' ), 'support' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 				</div>
 			</form>
 
@@ -22891,16 +23171,16 @@ final class VR_Game_Lobby_Core {
 					<strong><?php esc_html_e( 'Install Never Alone', 'never-alone-core' ); ?></strong>
 					<span><?php esc_html_e( 'Add the app to your home screen for faster squad access.', 'never-alone-core' ); ?></span>
 				</div>
-				<button type="button" class="na-mobile-app-action-button" data-install-app><?php esc_html_e( 'Install App', 'never-alone-core' ); ?></button>
+				<button type="button" class="na-mobile-app-action-button" data-install-app><?php echo self::render_button_content( __( 'Install App', 'never-alone-core' ), 'download' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 			</div>
 			<div class="na-mobile-app-toast" data-na-mobile-toast role="status" aria-live="polite"></div>
 
 			<nav class="na-mobile-app-bottom-nav" aria-label="<?php esc_attr_e( 'Never Alone app navigation', 'never-alone-core' ); ?>">
-				<button type="button" class="na-mobile-app-nav-button is-active" data-screen="home"><?php esc_html_e( 'Home', 'never-alone-core' ); ?></button>
-				<button type="button" class="na-mobile-app-nav-button" data-screen="lobbies"><?php esc_html_e( 'Lobbies', 'never-alone-core' ); ?></button>
-				<button type="button" class="na-mobile-app-nav-button" data-screen="friends"><?php esc_html_e( 'Friends', 'never-alone-core' ); ?></button>
-				<button type="button" class="na-mobile-app-nav-button" data-screen="avatar"><?php esc_html_e( 'Avatar', 'never-alone-core' ); ?></button>
-				<button type="button" class="na-mobile-app-nav-button" data-screen="menu"><?php esc_html_e( 'Menu', 'never-alone-core' ); ?></button>
+				<button type="button" class="na-mobile-app-nav-button is-active" data-screen="home"><?php echo self::render_button_content( __( 'Home', 'never-alone-core' ), 'dashboard' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+				<button type="button" class="na-mobile-app-nav-button" data-screen="lobbies"><?php echo self::render_button_content( __( 'Lobbies', 'never-alone-core' ), 'lobby' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+				<button type="button" class="na-mobile-app-nav-button" data-screen="friends"><?php echo self::render_button_content( __( 'Friends', 'never-alone-core' ), 'friends' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+				<button type="button" class="na-mobile-app-nav-button" data-screen="avatar"><?php echo self::render_button_content( __( 'Avatar', 'never-alone-core' ), 'id-card' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+				<button type="button" class="na-mobile-app-nav-button" data-screen="menu"><?php echo self::render_button_content( __( 'Menu', 'never-alone-core' ), 'map' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 			</nav>
 
 			<script type="application/json" data-na-mobile-config><?php echo wp_json_encode( $app_config ); ?></script>
@@ -25797,8 +26077,8 @@ private static function get_active_hangout_player_count( int $hangout_id, int $m
 				</div>
 			</div>
 			<div class="na-event-squad-invite-card__actions">
-				<a class="na-event-squads__button" href="<?php echo esc_url( $event_url ); ?>"><?php esc_html_e( 'View Event', 'never-alone-core' ); ?></a>
-				<a class="na-event-squads__button" href="<?php echo esc_url( get_permalink( $lobby_id ) ); ?>"><?php esc_html_e( 'View Lobby', 'never-alone-core' ); ?></a>
+				<a class="na-event-squads__button" href="<?php echo esc_url( $event_url ); ?>"><?php echo self::render_button_content( __( 'View Event', 'never-alone-core' ), 'calendar' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+				<a class="na-event-squads__button" href="<?php echo esc_url( get_permalink( $lobby_id ) ); ?>"><?php echo self::render_button_content( __( 'View Lobby', 'never-alone-core' ), 'eye' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				<?php if ( ! empty( $capacity['is_full'] ) && ! self::is_user_lobby_roster_member( get_current_user_id(), $lobby_id ) ) : ?>
 					<span class="na-event-squad-state"><?php esc_html_e( 'This squad is full.', 'never-alone-core' ); ?></span>
 				<?php else : ?>
@@ -25806,13 +26086,13 @@ private static function get_active_hangout_player_count( int $hangout_id, int $m
 						<?php wp_nonce_field( 'na_event_squad_invite_action', 'na_event_squad_invite_nonce' ); ?>
 						<input type="hidden" name="na_event_squad_invite_action" value="accept">
 						<input type="hidden" name="invite_id" value="<?php echo esc_attr( $invite_id ); ?>">
-						<button class="na-event-squads__button na-event-squads__button--primary" type="submit"><?php esc_html_e( 'Accept Invite', 'never-alone-core' ); ?></button>
+						<button class="na-event-squads__button na-event-squads__button--primary" type="submit"><?php echo self::render_button_content( __( 'Accept Invite', 'never-alone-core' ), 'user-plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 					</form>
 					<form method="post">
 						<?php wp_nonce_field( 'na_event_squad_invite_action', 'na_event_squad_invite_nonce' ); ?>
 						<input type="hidden" name="na_event_squad_invite_action" value="decline">
 						<input type="hidden" name="invite_id" value="<?php echo esc_attr( $invite_id ); ?>">
-						<button class="na-event-squads__button na-event-squads__button--secondary" type="submit"><?php esc_html_e( 'Decline', 'never-alone-core' ); ?></button>
+						<button class="na-event-squads__button na-event-squads__button--secondary" type="submit"><?php echo self::render_button_content( __( 'Decline', 'never-alone-core' ), 'x-circle' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 					</form>
 				<?php endif; ?>
 			</div>
@@ -28358,8 +28638,8 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 					<h4><?php esc_html_e( 'Squads unlock with Plus.', 'never-alone-core' ); ?></h4>
 					<p><?php esc_html_e( 'Create saved squads, join events, and climb the leaderboards.', 'never-alone-core' ); ?></p>
 					<div class="na-squad-actions">
-						<a class="na-squad-button na-squad-button--primary" href="<?php echo esc_url( home_url( '/membership/' ) ); ?>"><?php esc_html_e( 'Upgrade to Plus', 'never-alone-core' ); ?></a>
-						<a class="na-squad-button na-squad-button--secondary" href="<?php echo esc_url( home_url( '/squad-leaderboard/' ) ); ?>"><?php esc_html_e( 'View Squad Leaderboard', 'never-alone-core' ); ?></a>
+						<a class="na-squad-button na-squad-button--primary" href="<?php echo esc_url( home_url( '/membership/' ) ); ?>"><?php echo self::render_button_content( __( 'Upgrade to Plus', 'never-alone-core' ), 'lock' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+						<a class="na-squad-button na-squad-button--secondary" href="<?php echo esc_url( home_url( '/squad-leaderboard/' ) ); ?>"><?php echo self::render_button_content( __( 'View Squad Leaderboard', 'never-alone-core' ), 'trophy' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					</div>
 				</div>
 			<?php else : ?>
@@ -28369,13 +28649,13 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 					<span class="<?php echo $can_brand ? 'na-squad-branding__status' : 'na-squad-branding__status na-squad-branding__status--locked'; ?>"><?php echo esc_html( $can_brand ? __( 'Custom Branding Enabled', 'never-alone-core' ) : __( 'Upgrade for Squad Branding', 'never-alone-core' ) ); ?></span>
 				</div>
 				<div class="na-squad-actions">
-					<a class="na-squad-button na-squad-button--primary" href="<?php echo esc_url( home_url( '/create-squad/' ) ); ?>"><?php esc_html_e( 'Create Squad', 'never-alone-core' ); ?></a>
-					<a class="na-squad-button" href="<?php echo esc_url( home_url( '/my-squads/' ) ); ?>"><?php esc_html_e( 'Manage Squads', 'never-alone-core' ); ?></a>
-					<a class="na-squad-button na-squad-button--secondary" href="<?php echo esc_url( home_url( '/squad-leaderboard/' ) ); ?>"><?php esc_html_e( 'Squad Leaderboard', 'never-alone-core' ); ?></a>
+					<a class="na-squad-button na-squad-button--primary" href="<?php echo esc_url( home_url( '/create-squad/' ) ); ?>"><?php echo self::render_button_content( __( 'Create Squad', 'never-alone-core' ), 'shield-plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-squad-button" href="<?php echo esc_url( home_url( '/my-squads/' ) ); ?>"><?php echo self::render_button_content( __( 'Manage Squads', 'never-alone-core' ), 'settings' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-squad-button na-squad-button--secondary" href="<?php echo esc_url( home_url( '/squad-leaderboard/' ) ); ?>"><?php echo self::render_button_content( __( 'Squad Leaderboard', 'never-alone-core' ), 'trophy' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					<?php if ( $can_hq ) : ?>
-						<a class="na-squad-button na-squad-button--secondary" href="<?php echo esc_url( home_url( '/my-squads/' ) ); ?>"><?php esc_html_e( 'Manage Recruiting', 'never-alone-core' ); ?></a>
+						<a class="na-squad-button na-squad-button--secondary" href="<?php echo esc_url( home_url( '/my-squads/' ) ); ?>"><?php echo self::render_button_content( __( 'Manage Recruiting', 'never-alone-core' ), 'settings' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					<?php elseif ( self::user_has_membership_access( $user_id, 'plus' ) ) : ?>
-						<a class="na-squad-button na-squad-button--secondary" href="<?php echo esc_url( home_url( '/membership/' ) ); ?>"><?php esc_html_e( 'Upgrade to Pro Creator', 'never-alone-core' ); ?></a>
+						<a class="na-squad-button na-squad-button--secondary" href="<?php echo esc_url( home_url( '/membership/' ) ); ?>"><?php echo self::render_button_content( __( 'Upgrade to Pro Creator', 'never-alone-core' ), 'lock' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					<?php endif; ?>
 				</div>
 				<?php if ( $squads ) : ?>
@@ -28595,7 +28875,7 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 						<div class="na-dashboard-empty-state__actions">
 							<?php foreach ( $links as $link ) : ?>
 								<a class="na-user-dashboard__button <?php echo ! empty( $link['secondary'] ) ? 'na-user-dashboard__button--secondary' : ''; ?>" href="<?php echo esc_url( (string) ( $link['url'] ?? '#' ) ); ?>">
-									<?php echo esc_html( (string) ( $link['label'] ?? __( 'Open', 'never-alone-core' ) ) ); ?>
+									<?php echo self::render_button_content( (string) ( $link['label'] ?? __( 'Open', 'never-alone-core' ) ), (string) ( $link['icon'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 								</a>
 							<?php endforeach; ?>
 						</div>
@@ -28715,14 +28995,14 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 
 	private static function get_dashboard_minimum_tabs(): array {
 		$tabs = array(
-			array( 'key' => 'overview', 'label' => __( 'Overview', 'never-alone-core' ), 'icon' => 'OV', 'priority' => 10 ),
-			array( 'key' => 'lobbies', 'label' => __( 'Lobbies', 'never-alone-core' ), 'icon' => 'LB', 'priority' => 20 ),
-			array( 'key' => 'friends', 'label' => __( 'Friends', 'never-alone-core' ), 'icon' => 'FR', 'priority' => 30 ),
-			array( 'key' => 'squads', 'label' => __( 'Squads', 'never-alone-core' ), 'icon' => 'SQ', 'priority' => 40 ),
-			array( 'key' => 'rewards', 'label' => __( 'Rewards', 'never-alone-core' ), 'icon' => 'XP', 'priority' => 50 ),
-			array( 'key' => 'game_intel', 'label' => __( 'Game Intel', 'never-alone-core' ), 'icon' => 'GI', 'priority' => 60 ),
-			array( 'key' => 'gear', 'label' => __( 'Gear', 'never-alone-core' ), 'icon' => 'GR', 'priority' => 70 ),
-			array( 'key' => 'account', 'label' => __( 'Account', 'never-alone-core' ), 'icon' => 'AC', 'priority' => 80 ),
+			array( 'key' => 'overview', 'label' => __( 'Overview', 'never-alone-core' ), 'icon' => 'dashboard', 'priority' => 10 ),
+			array( 'key' => 'lobbies', 'label' => __( 'Lobbies', 'never-alone-core' ), 'icon' => 'lobby', 'priority' => 20 ),
+			array( 'key' => 'friends', 'label' => __( 'Friends', 'never-alone-core' ), 'icon' => 'friends', 'priority' => 30 ),
+			array( 'key' => 'squads', 'label' => __( 'Squads', 'never-alone-core' ), 'icon' => 'squad', 'priority' => 40 ),
+			array( 'key' => 'rewards', 'label' => __( 'Rewards', 'never-alone-core' ), 'icon' => 'rewards', 'priority' => 50 ),
+			array( 'key' => 'game_intel', 'label' => __( 'Game Intel', 'never-alone-core' ), 'icon' => 'search', 'priority' => 60 ),
+			array( 'key' => 'gear', 'label' => __( 'Gear', 'never-alone-core' ), 'icon' => 'gear', 'priority' => 70 ),
+			array( 'key' => 'account', 'label' => __( 'Account', 'never-alone-core' ), 'icon' => 'id-card', 'priority' => 80 ),
 		);
 
 		foreach ( $tabs as &$tab ) {
@@ -28838,7 +29118,7 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 						tabindex="<?php echo $is_active ? '0' : '-1'; ?>"
 					>
 						<?php if ( ! empty( $tab['icon'] ) ) : ?>
-							<span class="na-dashboard-tab__icon" aria-hidden="true"><?php echo esc_html( (string) $tab['icon'] ); ?></span>
+							<span class="na-dashboard-tab__icon" aria-hidden="true"><?php echo self::render_icon( (string) $tab['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 						<?php endif; ?>
 						<span class="na-dashboard-tab__label"><?php echo esc_html( (string) $tab['label'] ); ?></span>
 						<?php if ( ! empty( $tab['badge'] ) ) : ?>
@@ -29243,16 +29523,16 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 		}
 
 		return array(
-			array( 'key' => 'overview', 'label' => __( 'Overview', 'never-alone-core' ), 'icon' => 'OV', 'priority' => 10, 'required' => true, 'content' => $tab_content['overview'] ),
-			array( 'key' => 'lobbies', 'label' => __( 'Lobbies', 'never-alone-core' ), 'icon' => 'LB', 'priority' => 20, 'required' => true, 'content' => $tab_content['lobbies'] ),
-			array( 'key' => 'friends', 'label' => __( 'Friends', 'never-alone-core' ), 'icon' => 'FR', 'priority' => 30, 'required' => true, 'content' => $tab_content['friends'] ),
-			array( 'key' => 'squads', 'label' => __( 'Squads', 'never-alone-core' ), 'icon' => 'SQ', 'priority' => 40, 'required' => true, 'content' => $tab_content['squads'] ),
-			array( 'key' => 'rewards', 'label' => __( 'Rewards', 'never-alone-core' ), 'icon' => 'XP', 'priority' => 50, 'required' => true, 'content' => $tab_content['rewards'] ),
-			array( 'key' => 'creator', 'label' => __( 'Creator', 'never-alone-core' ), 'icon' => 'CR', 'access' => self::user_can_access_dashboard_creator_tab( $user_id ), 'priority' => 60, 'content' => $tab_content['creator'] ),
-			array( 'key' => 'game_intel', 'label' => __( 'Game Intel', 'never-alone-core' ), 'icon' => 'GI', 'priority' => 70, 'required' => true, 'content' => $tab_content['game_intel'] ),
-			array( 'key' => 'gear', 'label' => __( 'Gear', 'never-alone-core' ), 'icon' => 'GR', 'priority' => 80, 'required' => true, 'content' => $tab_content['gear'] ),
-			array( 'key' => 'special_access', 'label' => __( 'Special Access', 'never-alone-core' ), 'icon' => 'SA', 'badge' => self::user_has_founder_badge( $user_id ) ? __( 'Founder', 'never-alone-core' ) : __( 'Admin', 'never-alone-core' ), 'access' => self::user_can_access_dashboard_special_access_tab( $user_id ), 'priority' => 90, 'content' => $tab_content['special_access'] ),
-			array( 'key' => 'account', 'label' => __( 'Account', 'never-alone-core' ), 'icon' => 'AC', 'priority' => 100, 'required' => true, 'content' => $tab_content['account'] ),
+			array( 'key' => 'overview', 'label' => __( 'Overview', 'never-alone-core' ), 'icon' => 'dashboard', 'priority' => 10, 'required' => true, 'content' => $tab_content['overview'] ),
+			array( 'key' => 'lobbies', 'label' => __( 'Lobbies', 'never-alone-core' ), 'icon' => 'lobby', 'priority' => 20, 'required' => true, 'content' => $tab_content['lobbies'] ),
+			array( 'key' => 'friends', 'label' => __( 'Friends', 'never-alone-core' ), 'icon' => 'friends', 'priority' => 30, 'required' => true, 'content' => $tab_content['friends'] ),
+			array( 'key' => 'squads', 'label' => __( 'Squads', 'never-alone-core' ), 'icon' => 'squad', 'priority' => 40, 'required' => true, 'content' => $tab_content['squads'] ),
+			array( 'key' => 'rewards', 'label' => __( 'Rewards', 'never-alone-core' ), 'icon' => 'rewards', 'priority' => 50, 'required' => true, 'content' => $tab_content['rewards'] ),
+			array( 'key' => 'creator', 'label' => __( 'Creator', 'never-alone-core' ), 'icon' => 'creator', 'access' => self::user_can_access_dashboard_creator_tab( $user_id ), 'priority' => 60, 'content' => $tab_content['creator'] ),
+			array( 'key' => 'game_intel', 'label' => __( 'Game Intel', 'never-alone-core' ), 'icon' => 'search', 'priority' => 70, 'required' => true, 'content' => $tab_content['game_intel'] ),
+			array( 'key' => 'gear', 'label' => __( 'Gear', 'never-alone-core' ), 'icon' => 'gear', 'priority' => 80, 'required' => true, 'content' => $tab_content['gear'] ),
+			array( 'key' => 'special_access', 'label' => __( 'Special Access', 'never-alone-core' ), 'icon' => 'lock', 'badge' => self::user_has_founder_badge( $user_id ) ? __( 'Founder', 'never-alone-core' ) : __( 'Admin', 'never-alone-core' ), 'access' => self::user_can_access_dashboard_special_access_tab( $user_id ), 'priority' => 90, 'content' => $tab_content['special_access'] ),
+			array( 'key' => 'account', 'label' => __( 'Account', 'never-alone-core' ), 'icon' => 'id-card', 'priority' => 100, 'required' => true, 'content' => $tab_content['account'] ),
 		);
 	}
 
@@ -29834,9 +30114,9 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 			<span><?php echo esc_html( $players_label ); ?></span>
 			<span><?php echo esc_html( self::get_event_squad_room_status_label( $lobby_id ) ); ?></span>
 			<div class="na-event-squad-row__actions">
-				<a href="<?php echo esc_url( get_permalink( $lobby_id ) ); ?>"><?php esc_html_e( 'View Squad', 'never-alone-core' ); ?></a>
+				<a href="<?php echo esc_url( get_permalink( $lobby_id ) ); ?>"><?php echo self::render_button_content( __( 'View Squad', 'never-alone-core' ), 'squad' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				<?php if ( self::current_user_can_manage_lobby( $lobby_id ) ) : ?>
-					<a href="<?php echo esc_url( self::get_edit_lobby_url( $lobby_id ) ); ?>"><?php esc_html_e( 'Manage', 'never-alone-core' ); ?></a>
+					<a href="<?php echo esc_url( self::get_edit_lobby_url( $lobby_id ) ); ?>"><?php echo self::render_button_content( __( 'Manage', 'never-alone-core' ), 'settings' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				<?php endif; ?>
 			</div>
 		</div>
@@ -30000,7 +30280,7 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 						<p class="na-dashboard-account-actions__copy"><?php esc_html_e( 'Manage your session or leave the command center.', 'never-alone-core' ); ?></p>
 					</div>
 					<a class="na-dashboard-button na-dashboard-logout-button na-logout-button" href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>">
-						<?php esc_html_e( 'Log Out', 'never-alone-core' ); ?>
+						<?php echo self::render_button_content( __( 'Log Out', 'never-alone-core' ), 'logout' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</a>
 				</section>
 				<?php
@@ -30355,7 +30635,7 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 						<form class="na-dashboard-player-search__form" method="get">
 							<input type="hidden" name="na_dash_tab" value="friends">
 							<input type="search" name="dashboard_player_search" value="<?php echo esc_attr( $dashboard_player_search ); ?>" placeholder="<?php esc_attr_e( 'Search players...', 'never-alone-core' ); ?>">
-							<button class="na-dashboard-player-search__button" type="submit"><?php esc_html_e( 'Find Player', 'never-alone-core' ); ?></button>
+							<button class="na-dashboard-player-search__button" type="submit"><?php echo self::render_button_content( __( 'Find Player', 'never-alone-core' ), 'search' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 						</form>
 						<?php if ( $dashboard_player_search ) : ?>
 							<div class="na-dashboard-player-search__results">
@@ -30383,10 +30663,10 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 						<h3><?php esc_html_e( 'Quick Actions', 'never-alone-core' ); ?></h3>
 					</div>
 					<div class="na-user-dashboard__action-grid">
-						<a class="na-user-dashboard__button" href="<?php echo esc_url( home_url( '/vr-lobby-hub/' ) ); ?>"><?php esc_html_e( 'Create VR Lobby', 'never-alone-core' ); ?></a>
-						<a class="na-user-dashboard__button" href="<?php echo esc_url( home_url( '/cross-platform-lobby-hub/' ) ); ?>"><?php esc_html_e( 'Create Cross-Platform Lobby', 'never-alone-core' ); ?></a>
-						<a class="na-user-dashboard__button na-user-dashboard__button--secondary" href="<?php echo esc_url( home_url( '/vr-lobby-hub/' ) ); ?>"><?php esc_html_e( 'Browse Open Lobbies', 'never-alone-core' ); ?></a>
-						<a class="na-user-dashboard__button na-user-dashboard__button--secondary" href="<?php echo esc_url( $profile_url ); ?>"><?php esc_html_e( 'Edit Profile', 'never-alone-core' ); ?></a>
+						<a class="na-user-dashboard__button" href="<?php echo esc_url( home_url( '/vr-lobby-hub/' ) ); ?>"><?php echo self::render_button_content( __( 'Create VR Lobby', 'never-alone-core' ), 'crosshair' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+						<a class="na-user-dashboard__button" href="<?php echo esc_url( home_url( '/cross-platform-lobby-hub/' ) ); ?>"><?php echo self::render_button_content( __( 'Create Cross-Platform Lobby', 'never-alone-core' ), 'crosshair' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+						<a class="na-user-dashboard__button na-user-dashboard__button--secondary" href="<?php echo esc_url( home_url( '/vr-lobby-hub/' ) ); ?>"><?php echo self::render_button_content( __( 'Browse Open Lobbies', 'never-alone-core' ), 'eye' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+						<a class="na-user-dashboard__button na-user-dashboard__button--secondary" href="<?php echo esc_url( $profile_url ); ?>"><?php echo self::render_button_content( __( 'Edit Profile', 'never-alone-core' ), 'settings' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					</div>
 				</section>
 				<?php
@@ -30398,7 +30678,7 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 			array(
 				'key'      => 'overview',
 				'label'    => __( 'Overview', 'never-alone-core' ),
-				'icon'     => 'OV',
+				'icon'     => 'dashboard',
 				'priority' => 10,
 				'required' => true,
 				'content'  => self::get_dashboard_tab_widget_html( 'friend-alerts', __( 'Friend Alerts', 'never-alone-core' ), __( 'Friend requests and connection updates.', 'never-alone-core' ), $friend_alerts_content )
@@ -30409,7 +30689,7 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 			array(
 				'key'      => 'lobbies',
 				'label'    => __( 'Lobbies', 'never-alone-core' ),
-				'icon'     => 'LB',
+				'icon'     => 'lobby',
 				'badge'    => ( count( (array) $created_query->posts ) + count( (array) $joined_query->posts ) ) > 0 ? (string) ( count( (array) $created_query->posts ) + count( (array) $joined_query->posts ) ) : '',
 				'priority' => 20,
 				'required' => true,
@@ -30420,7 +30700,7 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 			array(
 				'key'      => 'friends',
 				'label'    => __( 'Friends', 'never-alone-core' ),
-				'icon'     => 'FR',
+				'icon'     => 'friends',
 				'badge'    => $friend_alert_count > 0 ? (string) $friend_alert_count : '',
 				'priority' => 30,
 				'required' => true,
@@ -30431,7 +30711,7 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 			array(
 				'key'      => 'squads',
 				'label'    => __( 'Squads', 'never-alone-core' ),
-				'icon'     => 'SQ',
+				'icon'     => 'squad',
 				'badge'    => $squad_invites_count > 0 ? (string) $squad_invites_count : '',
 				'priority' => 40,
 				'required' => true,
@@ -30443,7 +30723,7 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 			array(
 				'key'      => 'rewards',
 				'label'    => __( 'Rewards', 'never-alone-core' ),
-				'icon'     => 'XP',
+				'icon'     => 'rewards',
 				'priority' => 50,
 				'required' => true,
 				'content'  => self::get_dashboard_tab_widget_html( 'rewards-xp', __( 'XP / Squad Points', 'never-alone-core' ), __( 'Progress, points, and the next avatar unlock.', 'never-alone-core' ), $rewards_content )
@@ -30453,7 +30733,7 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 			array(
 				'key'      => 'creator',
 				'label'    => __( 'Creator', 'never-alone-core' ),
-				'icon'     => 'CR',
+				'icon'     => 'creator',
 				'access'   => self::user_can_access_dashboard_creator_tab( $user_id ),
 				'priority' => 60,
 				'required' => true,
@@ -30464,7 +30744,7 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 			array(
 				'key'      => 'game_intel',
 				'label'    => __( 'Game Intel', 'never-alone-core' ),
-				'icon'     => 'GI',
+				'icon'     => 'search',
 				'priority' => 70,
 				'required' => true,
 				'content'  => self::get_dashboard_tab_widget_html( 'game-intel', __( 'Game Updates', 'never-alone-core' ), __( 'Game updates, recommended games, and AI summaries when available.', 'never-alone-core' ), $game_intel_content ),
@@ -30472,7 +30752,7 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 			array(
 				'key'      => 'gear',
 				'label'    => __( 'Gear', 'never-alone-core' ),
-				'icon'     => 'GR',
+				'icon'     => 'gear',
 				'priority' => 80,
 				'required' => true,
 				'content'  => self::get_dashboard_tab_widget_html( 'gear-store', __( 'Gear Store', 'never-alone-core' ), __( 'Official drops, creator gear, and squad gear requests.', 'never-alone-core' ), $gear_store_content ),
@@ -30480,7 +30760,7 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 			array(
 				'key'      => 'special_access',
 				'label'    => __( 'Special Access', 'never-alone-core' ),
-				'icon'     => 'SA',
+				'icon'     => 'lock',
 				'badge'    => self::user_has_founder_badge( $user_id ) ? __( 'Founder', 'never-alone-core' ) : __( 'Admin', 'never-alone-core' ),
 				'access'   => self::user_can_access_dashboard_special_access_tab( $user_id ),
 				'priority' => 90,
@@ -30491,7 +30771,7 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 			array(
 				'key'      => 'account',
 				'label'    => __( 'Account', 'never-alone-core' ),
-				'icon'     => 'AC',
+				'icon'     => 'id-card',
 				'priority' => 100,
 				'required' => true,
 				'content'  => self::get_dashboard_tab_widget_html( 'account-actions', __( 'Account Actions', 'never-alone-core' ), __( 'Profile, settings, support, and logout.', 'never-alone-core' ), self::render_dashboard_safe_account_actions() )
@@ -32575,7 +32855,7 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 						<span><?php esc_html_e( 'Search by username or display name', 'never-alone-core' ); ?></span>
 						<input type="text" name="na_friend_search" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php esc_attr_e( 'Search players...', 'never-alone-core' ); ?>">
 					</label>
-					<button class="na-friends__button" type="submit"><?php esc_html_e( 'Search', 'never-alone-core' ); ?></button>
+					<button class="na-friends__button" type="submit"><?php echo self::render_button_content( __( 'Search', 'never-alone-core' ), 'search' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 				</form>
 
 				<?php if ( $search ) : ?>
@@ -32674,7 +32954,7 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 						<form method="post">
 							<?php wp_nonce_field( 'na_friend_action', 'na_friend_nonce' ); ?>
 							<input type="hidden" name="na_friend_action" value="mark_notifications_read">
-							<button class="na-friends__button" type="submit"><?php esc_html_e( 'Mark Read', 'never-alone-core' ); ?></button>
+							<button class="na-friends__button" type="submit"><?php echo self::render_button_content( __( 'Mark Read', 'never-alone-core' ), 'form-check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 						</form>
 					<?php endif; ?>
 				</div>
@@ -32786,20 +33066,20 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 								</p>
 								<div class="na-friend-request-actions">
 									<?php if ( $squad_url ) : ?>
-										<a class="na-friend-notifications__cta" href="<?php echo esc_url( $squad_url ); ?>"><?php esc_html_e( 'View Squad', 'never-alone-core' ); ?></a>
+										<a class="na-friend-notifications__cta" href="<?php echo esc_url( $squad_url ); ?>"><?php echo self::render_button_content( __( 'View Squad', 'never-alone-core' ), 'squad' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 									<?php endif; ?>
 									<?php if ( $invite_pending ) : ?>
 										<form method="post">
 											<?php wp_nonce_field( 'na_squad_action_' . $squad_id, 'na_squad_nonce' ); ?>
 											<input type="hidden" name="na_squad_action" value="accept_invite">
 											<input type="hidden" name="na_squad_id" value="<?php echo esc_attr( $squad_id ); ?>">
-											<button class="na-friend-accept" type="submit"><?php esc_html_e( 'Accept', 'never-alone-core' ); ?></button>
+											<button class="na-friend-accept" type="submit"><?php echo self::render_button_content( __( 'Accept', 'never-alone-core' ), 'user-plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 										</form>
 										<form method="post">
 											<?php wp_nonce_field( 'na_squad_action_' . $squad_id, 'na_squad_nonce' ); ?>
 											<input type="hidden" name="na_squad_action" value="decline_invite">
 											<input type="hidden" name="na_squad_id" value="<?php echo esc_attr( $squad_id ); ?>">
-											<button class="na-friend-decline" type="submit"><?php esc_html_e( 'Decline', 'never-alone-core' ); ?></button>
+											<button class="na-friend-decline" type="submit"><?php echo self::render_button_content( __( 'Decline', 'never-alone-core' ), 'x-circle' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 										</form>
 									<?php elseif ( $squad_id && self::user_is_squad_member( $user_id, $squad_id ) ) : ?>
 										<p class="na-friend-request-status na-squad-member-added"><?php esc_html_e( 'You are in this squad.', 'never-alone-core' ); ?></p>
@@ -33242,7 +33522,7 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 				</div>
 			</div>
 			<div class="na-friend-card__actions na-friend-card-actions na-friends__actions">
-				<a class="na-friends__button na-friends__button--secondary na-friend-action na-friend-action--primary" href="<?php echo esc_url( get_author_posts_url( $profile_user_id ) ); ?>"><?php esc_html_e( 'View Profile', 'never-alone-core' ); ?></a>
+				<a class="na-friends__button na-friends__button--secondary na-friend-action na-friend-action--primary" href="<?php echo esc_url( get_author_posts_url( $profile_user_id ) ); ?>"><?php echo self::render_button_content( __( 'View Profile', 'never-alone-core' ), 'id-card' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				<?php if ( 'search' === $context ) : ?>
 					<?php if ( self::are_users_friends( $viewer_user_id, $profile_user_id ) ) : ?>
 						<span class="na-friends__pill"><?php esc_html_e( 'Friends', 'never-alone-core' ); ?></span>
@@ -33291,7 +33571,7 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 			<?php wp_nonce_field( 'na_friend_action', 'na_friend_nonce' ); ?>
 			<input type="hidden" name="na_friend_action" value="<?php echo esc_attr( $action ); ?>">
 			<input type="hidden" name="na_friend_user_id" value="<?php echo esc_attr( $target_user_id ); ?>">
-			<button class="<?php echo esc_attr( $classes ); ?>" type="submit"><?php echo esc_html( $label ); ?></button>
+			<button class="<?php echo esc_attr( $classes ); ?>" type="submit"><?php echo self::render_button_content( $label ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 		</form>
 		<?php
 	}
@@ -38122,7 +38402,7 @@ private static function render_lobby_management_controls( int $post_id, string $
 				<input type="hidden" name="na_lobby_manage_action" value="start_raid">
 				<input type="hidden" name="na_lobby_id" value="<?php echo esc_attr( $post_id ); ?>">
 				<button class="vr-single-lobby__button na-single-lobby-button na-single-lobby-button-primary na-raid-control-button" type="submit">
-					<?php esc_html_e( 'Start Raid', 'never-alone-core' ); ?>
+					<?php echo self::render_button_content( __( 'Start Raid', 'never-alone-core' ), 'timer' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</button>
 			</form>
 		<?php endif; ?>
@@ -38133,7 +38413,7 @@ private static function render_lobby_management_controls( int $post_id, string $
 				<input type="hidden" name="na_lobby_manage_action" value="end_raid">
 				<input type="hidden" name="na_lobby_id" value="<?php echo esc_attr( $post_id ); ?>">
 				<button class="vr-single-lobby__button vr-single-lobby__button--danger na-single-lobby-button na-raid-control-button" type="submit">
-					<?php esc_html_e( 'End Raid', 'never-alone-core' ); ?>
+					<?php echo self::render_button_content( __( 'End Raid', 'never-alone-core' ), 'stop' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</button>
 			</form>
 		<?php endif; ?>
@@ -38144,7 +38424,7 @@ private static function render_lobby_management_controls( int $post_id, string $
 				<input type="hidden" name="na_lobby_manage_action" value="cancel_lobby">
 				<input type="hidden" name="na_lobby_id" value="<?php echo esc_attr( $post_id ); ?>">
 				<button class="vr-single-lobby__button vr-single-lobby__button--danger na-single-lobby-button" type="submit">
-					<?php esc_html_e( 'Cancel Lobby', 'never-alone-core' ); ?>
+					<?php echo self::render_button_content( __( 'Cancel Lobby', 'never-alone-core' ), 'x-circle' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</button>
 			</form>
 		<?php endif; ?>
@@ -38155,14 +38435,14 @@ private static function render_lobby_management_controls( int $post_id, string $
 				<input type="hidden" name="na_lobby_manage_action" value="reopen_lobby">
 				<input type="hidden" name="na_lobby_id" value="<?php echo esc_attr( $post_id ); ?>">
 				<button class="vr-single-lobby__button na-single-lobby-button na-single-lobby-button-primary" type="submit">
-					<?php esc_html_e( 'Reopen Lobby', 'never-alone-core' ); ?>
+					<?php echo self::render_button_content( __( 'Reopen Lobby', 'never-alone-core' ), 'refresh' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</button>
 			</form>
 		<?php endif; ?>
 
 		<?php if ( current_user_can( 'edit_post', $post_id ) ) : ?>
 			<a class="vr-single-lobby__edit-link na-single-lobby-button" href="<?php echo esc_url( self::get_edit_lobby_url( $post_id ) ); ?>">
-	<?php esc_html_e( 'Edit Lobby', 'never-alone-core' ); ?>
+	<?php echo self::render_button_content( __( 'Edit Lobby', 'never-alone-core' ), 'settings' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 </a>
 		<?php endif; ?>
 	</div>
@@ -38850,7 +39130,7 @@ $default_hub = self::normalize_hub_type( $url_hub ?: $atts['hub'] );
 						<textarea id="vr-create-description" name="description" rows="5" required><?php echo esc_textarea( self::get_form_value( 'description' ) ); ?></textarea>
 					</div>
 
-					<button class="vr-create-lobby__button" type="submit"><?php esc_html_e( 'Create Lobby', 'never-alone-core' ); ?></button>
+					<button class="vr-create-lobby__button" type="submit"><?php echo self::render_button_content( __( 'Create Lobby', 'never-alone-core' ), 'crosshair' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 				</form>
 				<?php self::render_create_lobby_form_script(); ?>
 			<?php endif; ?>
@@ -39003,9 +39283,9 @@ $default_hub = self::normalize_hub_type( $url_hub ?: $atts['hub'] );
 						<?php self::render_join_state( $post_id, $author_id, $joined_users, $lobby_status ); ?>
 						<?php self::render_lobby_voice_card( $post_id ); ?>
 						<div class="na-single-lobby-action-links">
-							<a class="na-single-lobby-button" href="<?php echo esc_url( home_url( '/lobbies/' ) ); ?>"><?php esc_html_e( 'Back to Lobbies', 'never-alone-core' ); ?></a>
+							<a class="na-single-lobby-button" href="<?php echo esc_url( home_url( '/lobbies/' ) ); ?>"><?php echo self::render_button_content( __( 'Back to Lobbies', 'never-alone-core' ), 'lobby' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 							<?php if ( is_user_logged_in() ) : ?>
-								<a class="na-single-lobby-button" href="<?php echo esc_url( home_url( '/invite-friends/' ) ); ?>"><?php esc_html_e( 'Invite Friends', 'never-alone-core' ); ?></a>
+								<a class="na-single-lobby-button" href="<?php echo esc_url( home_url( '/invite-friends/' ) ); ?>"><?php echo self::render_button_content( __( 'Invite Friends', 'never-alone-core' ), 'user-plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 							<?php endif; ?>
 						</div>
 						<?php self::render_lobby_discord_debug( $post_id ); ?>
@@ -39105,7 +39385,7 @@ if ( self::current_user_can_manage_lobby( $post_id ) ) {
 			<?php wp_nonce_field( self::get_join_nonce_action( $post_id ), self::JOIN_NONCE_NAME ); ?>
 			<input type="hidden" name="vr_join_lobby_action" value="<?php echo esc_attr( self::JOIN_ACTION ); ?>">
 			<input type="hidden" name="vr_lobby_id" value="<?php echo esc_attr( $post_id ); ?>">
-			<button class="vr-single-lobby__button na-single-lobby-button na-single-lobby-button-primary" type="submit"><?php esc_html_e( 'Join Lobby', 'never-alone-core' ); ?></button>
+			<button class="vr-single-lobby__button na-single-lobby-button na-single-lobby-button-primary" type="submit"><?php echo self::render_button_content( __( 'Join Lobby', 'never-alone-core' ), 'enter' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 		</form>
 		<?php
 	}
@@ -41184,13 +41464,13 @@ if ( self::current_user_can_manage_lobby( $post_id ) ) {
 				<input type="hidden" name="na_platform_invite_action" value="na_send_platform_invite">
 				<input class="na-platform-invite-input" type="email" name="invitee_email" placeholder="<?php esc_attr_e( 'friend@example.com', 'never-alone-core' ); ?>" required>
 				<textarea class="na-platform-invite-message" name="invite_message" rows="3" placeholder="<?php esc_attr_e( 'Optional message', 'never-alone-core' ); ?>"></textarea>
-				<button class="na-platform-invite-button" type="submit"><?php esc_html_e( 'Send Invite', 'never-alone-core' ); ?></button>
+				<button class="na-platform-invite-button" type="submit"><?php echo self::render_button_content( __( 'Send Invite', 'never-alone-core' ), 'user-plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 			</form>
 
 			<div class="na-referral-link-box">
 				<span><?php esc_html_e( 'Your Referral Link', 'never-alone-core' ); ?></span>
 				<input class="na-referral-link-input" type="text" value="<?php echo esc_attr( $referral_url ); ?>" readonly>
-				<button class="na-referral-copy-button" type="button" data-na-copy="<?php echo esc_attr( $referral_url ); ?>"><?php esc_html_e( 'Copy Referral Link', 'never-alone-core' ); ?></button>
+				<button class="na-referral-copy-button" type="button" data-na-copy="<?php echo esc_attr( $referral_url ); ?>"><?php echo self::render_button_content( __( 'Copy Referral Link', 'never-alone-core' ), 'copy' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 			</div>
 
 			<div class="na-referral-stats">
@@ -42852,8 +43132,8 @@ if ( self::current_user_can_manage_lobby( $post_id ) ) {
 			<h3><?php esc_html_e( 'Create Squads with Plus', 'never-alone-core' ); ?></h3>
 			<p><?php esc_html_e( 'Squads are a Plus and Pro Creator feature. Upgrade to create saved teams, invite members, register for events, and climb the squad leaderboards.', 'never-alone-core' ); ?></p>
 			<div class="na-squad-actions">
-				<a class="na-squad-button na-squad-button--primary" href="<?php echo esc_url( home_url( '/membership/' ) ); ?>"><?php esc_html_e( 'Upgrade to Plus', 'never-alone-core' ); ?></a>
-				<a class="na-squad-button na-squad-button--secondary" href="<?php echo esc_url( home_url( '/squad-leaderboard/' ) ); ?>"><?php esc_html_e( 'View Squad Leaderboard', 'never-alone-core' ); ?></a>
+				<a class="na-squad-button na-squad-button--primary" href="<?php echo esc_url( home_url( '/membership/' ) ); ?>"><?php echo self::render_button_content( __( 'Upgrade to Plus', 'never-alone-core' ), 'lock' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+				<a class="na-squad-button na-squad-button--secondary" href="<?php echo esc_url( home_url( '/squad-leaderboard/' ) ); ?>"><?php echo self::render_button_content( __( 'View Squad Leaderboard', 'never-alone-core' ), 'trophy' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 			</div>
 		</div>
 		<?php
@@ -42873,8 +43153,8 @@ if ( self::current_user_can_manage_lobby( $post_id ) ) {
 			<?php if ( ! is_user_logged_in() ) : ?>
 				<div class="na-squads__empty">
 					<p><?php esc_html_e( 'Log in or create an account to register a squad.', 'never-alone-core' ); ?></p>
-					<a class="na-squad-button" href="<?php echo esc_url( home_url( '/login/' ) ); ?>"><?php esc_html_e( 'Log In', 'never-alone-core' ); ?></a>
-					<a class="na-squad-button na-squad-button--secondary" href="<?php echo esc_url( home_url( '/register/' ) ); ?>"><?php esc_html_e( 'Create Account', 'never-alone-core' ); ?></a>
+					<a class="na-squad-button" href="<?php echo esc_url( home_url( '/login/' ) ); ?>"><?php echo self::render_button_content( __( 'Log In', 'never-alone-core' ), 'id-card' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-squad-button na-squad-button--secondary" href="<?php echo esc_url( home_url( '/register/' ) ); ?>"><?php echo self::render_button_content( __( 'Create Account', 'never-alone-core' ), 'plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				</div>
 			<?php elseif ( self::is_user_banned( get_current_user_id() ) ) : ?>
 				<?php self::render_user_restricted_card(); ?>
@@ -42890,7 +43170,7 @@ if ( self::current_user_can_manage_lobby( $post_id ) ) {
 					<div class="na-squads__empty na-squad-upgrade-card">
 						<p><?php esc_html_e( 'You have reached your squad creation limit.', 'never-alone-core' ); ?></p>
 						<?php if ( self::user_has_membership_access( $user_id, 'plus' ) && ! self::user_can_use_creator_squad_hq( $user_id ) ) : ?>
-							<a class="na-squad-button na-squad-button--primary" href="<?php echo esc_url( home_url( '/membership/' ) ); ?>"><?php esc_html_e( 'Upgrade to Pro Creator', 'never-alone-core' ); ?></a>
+							<a class="na-squad-button na-squad-button--primary" href="<?php echo esc_url( home_url( '/membership/' ) ); ?>"><?php echo self::render_button_content( __( 'Upgrade to Pro Creator', 'never-alone-core' ), 'lock' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 						<?php endif; ?>
 					</div>
 				<?php else : ?>
@@ -42898,7 +43178,7 @@ if ( self::current_user_can_manage_lobby( $post_id ) ) {
 						<?php wp_nonce_field( 'na_create_squad', 'na_create_squad_nonce' ); ?>
 						<input type="hidden" name="na_squad_action" value="create_squad">
 						<?php self::render_squad_form_fields(); ?>
-						<button class="na-squad-button na-squad-button--primary" type="submit"><?php esc_html_e( 'Create Squad', 'never-alone-core' ); ?></button>
+						<button class="na-squad-button na-squad-button--primary" type="submit"><?php echo self::render_button_content( __( 'Create Squad', 'never-alone-core' ), 'shield-plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 					</form>
 				<?php endif; ?>
 			<?php endif; ?>
@@ -42917,7 +43197,7 @@ if ( self::current_user_can_manage_lobby( $post_id ) ) {
 			<header class="na-squads__header">
 				<p class="na-squads__kicker"><?php esc_html_e( 'Saved Teams', 'never-alone-core' ); ?></p>
 				<h2><?php esc_html_e( 'My Squads', 'never-alone-core' ); ?></h2>
-				<a class="na-squad-button" href="<?php echo esc_url( home_url( '/create-squad/' ) ); ?>"><?php esc_html_e( 'Create Squad', 'never-alone-core' ); ?></a>
+				<a class="na-squad-button" href="<?php echo esc_url( home_url( '/create-squad/' ) ); ?>"><?php echo self::render_button_content( __( 'Create Squad', 'never-alone-core' ), 'shield-plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 			</header>
 			<?php if ( ! is_user_logged_in() ) : ?>
 				<div class="na-squads__empty"><?php esc_html_e( 'Log in to view your squads.', 'never-alone-core' ); ?></div>
@@ -42966,7 +43246,7 @@ if ( self::current_user_can_manage_lobby( $post_id ) ) {
 				<header class="na-squads__header">
 					<p class="na-squads__kicker"><?php esc_html_e( 'Squad Command', 'never-alone-core' ); ?></p>
 					<h2><?php echo esc_html( get_the_title( $squad_id ) ); ?></h2>
-					<a class="na-squad-button" href="<?php echo esc_url( self::get_squad_public_url( $squad_id ) ); ?>"><?php esc_html_e( 'View Squad', 'never-alone-core' ); ?></a>
+					<a class="na-squad-button" href="<?php echo esc_url( self::get_squad_public_url( $squad_id ) ); ?>"><?php echo self::render_button_content( __( 'View Squad', 'never-alone-core' ), 'squad' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				</header>
 				<div class="na-manage-squad__layout">
 					<form class="na-squad-form na-manage-squad__form" method="post" enctype="multipart/form-data">
@@ -42975,7 +43255,7 @@ if ( self::current_user_can_manage_lobby( $post_id ) ) {
 						<input type="hidden" name="na_squad_id" value="<?php echo esc_attr( $squad_id ); ?>">
 						<?php self::render_squad_form_fields( $squad_id ); ?>
 						<?php self::render_creator_squad_hq_fields( $squad_id ); ?>
-						<button class="na-squad-button na-squad-button--primary" type="submit"><?php esc_html_e( 'Save Squad', 'never-alone-core' ); ?></button>
+						<button class="na-squad-button na-squad-button--primary" type="submit"><?php echo self::render_button_content( __( 'Save Squad', 'never-alone-core' ), 'settings' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 					</form>
 					<div class="na-manage-squad__side">
 						<?php self::render_squad_invite_form( $squad_id ); ?>
@@ -43140,8 +43420,8 @@ if ( self::current_user_can_manage_lobby( $post_id ) ) {
 					<input type="hidden" name="na_squad_<?php echo esc_attr( $type ); ?>_remove" value="" data-na-squad-branding-remove>
 					<input class="na-squad-branding-upload__file" type="file" name="na_squad_<?php echo esc_attr( $type ); ?>_file" accept="image/jpeg,image/png,image/webp" data-na-squad-branding-file>
 					<div class="na-squad-branding-upload__actions">
-						<button class="na-squad-button na-squad-button--secondary" type="button" data-na-squad-branding-button data-na-squad-branding-media="<?php echo esc_attr( $use_media ); ?>" data-title="<?php echo esc_attr( sprintf( __( 'Choose Squad %s', 'never-alone-core' ), $label ) ); ?>" data-button="<?php esc_attr_e( 'Use Image', 'never-alone-core' ); ?>"><?php esc_html_e( 'Upload / Change', 'never-alone-core' ); ?></button>
-						<button class="na-squad-button na-squad-button--ghost" type="button" data-na-squad-branding-remove-button><?php esc_html_e( 'Remove', 'never-alone-core' ); ?></button>
+						<button class="na-squad-button na-squad-button--secondary" type="button" data-na-squad-branding-button data-na-squad-branding-media="<?php echo esc_attr( $use_media ); ?>" data-title="<?php echo esc_attr( sprintf( __( 'Choose Squad %s', 'never-alone-core' ), $label ) ); ?>" data-button="<?php esc_attr_e( 'Use Image', 'never-alone-core' ); ?>"><?php echo self::render_button_content( __( 'Upload / Change', 'never-alone-core' ), 'upload' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+						<button class="na-squad-button na-squad-button--ghost" type="button" data-na-squad-branding-remove-button><?php echo self::render_button_content( __( 'Remove', 'never-alone-core' ), 'x-circle' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 					</div>
 				<?php else : ?>
 					<span class="na-squad-branding-upload__locked"><?php esc_html_e( 'Upgrade to Plus to edit this branding.', 'never-alone-core' ); ?></span>
@@ -43172,7 +43452,7 @@ if ( self::current_user_can_manage_lobby( $post_id ) ) {
 				<div class="na-squad-branding-locked">
 					<strong><?php esc_html_e( 'Squad branding is a Plus feature.', 'never-alone-core' ); ?></strong>
 					<p><?php esc_html_e( 'Upgrade to upload a custom squad logo and banner. Existing branding stays visible, but editing is locked until Plus or Pro Creator is active.', 'never-alone-core' ); ?></p>
-					<a class="na-squad-button na-squad-button--primary" href="<?php echo esc_url( home_url( '/membership/' ) ); ?>"><?php esc_html_e( 'Upgrade to Plus', 'never-alone-core' ); ?></a>
+					<a class="na-squad-button na-squad-button--primary" href="<?php echo esc_url( home_url( '/membership/' ) ); ?>"><?php echo self::render_button_content( __( 'Upgrade to Plus', 'never-alone-core' ), 'lock' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				</div>
 			<?php endif; ?>
 			<div class="na-squad-branding__grid">
@@ -43259,7 +43539,7 @@ if ( self::current_user_can_manage_lobby( $post_id ) ) {
 				<p class="na-squads__kicker"><?php esc_html_e( 'Pro Creator Feature', 'never-alone-core' ); ?></p>
 				<h3><?php esc_html_e( 'Unlock Creator Squad HQ', 'never-alone-core' ); ?></h3>
 				<p><?php esc_html_e( 'Pro Creator squads get recruiting tools, premium squad pages, squad announcements, Trophy Room highlights, event hosting tools, and boosted lobby visibility.', 'never-alone-core' ); ?></p>
-				<a class="na-squad-button na-squad-button--primary" href="<?php echo esc_url( home_url( '/membership/' ) ); ?>"><?php esc_html_e( 'Upgrade to Pro Creator', 'never-alone-core' ); ?></a>
+				<a class="na-squad-button na-squad-button--primary" href="<?php echo esc_url( home_url( '/membership/' ) ); ?>"><?php echo self::render_button_content( __( 'Upgrade to Pro Creator', 'never-alone-core' ), 'lock' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 			</div>
 			<?php
 			return;
@@ -43436,10 +43716,10 @@ if ( self::current_user_can_manage_lobby( $post_id ) ) {
 		?>
 		<div class="na-squad-actions">
 			<?php if ( is_user_logged_in() && self::user_can_manage_squad( $current_user_id, $squad_id ) ) : ?>
-				<a class="na-squad-button" href="<?php echo esc_url( self::get_manage_squad_url( $squad_id ) ); ?>"><?php esc_html_e( 'Manage Squad', 'never-alone-core' ); ?></a>
+				<a class="na-squad-button" href="<?php echo esc_url( self::get_manage_squad_url( $squad_id ) ); ?>"><?php echo self::render_button_content( __( 'Manage Squad', 'never-alone-core' ), 'settings' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 			<?php endif; ?>
 			<?php if ( ! is_user_logged_in() ) : ?>
-				<a class="na-squad-button" href="<?php echo esc_url( home_url( '/login/' ) ); ?>"><?php esc_html_e( 'Log In to Join', 'never-alone-core' ); ?></a>
+				<a class="na-squad-button" href="<?php echo esc_url( home_url( '/login/' ) ); ?>"><?php echo self::render_button_content( __( 'Log In to Join', 'never-alone-core' ), 'id-card' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 			<?php elseif ( self::user_is_squad_member( $current_user_id, $squad_id ) ) : ?>
 				<span class="na-squad-status-pill"><?php esc_html_e( 'Squad Member', 'never-alone-core' ); ?></span>
 			<?php elseif ( in_array( $squad_id, $invites, true ) ) : ?>
@@ -43497,7 +43777,7 @@ if ( self::current_user_can_manage_lobby( $post_id ) ) {
 					<input type="text" name="na_squad_application_voice_preference" maxlength="160" placeholder="<?php esc_attr_e( 'Mic, listen-only, text...', 'never-alone-core' ); ?>">
 				</label>
 			</div>
-			<button class="na-squad-button na-squad-button--primary" type="submit"><?php esc_html_e( 'Apply to Join Squad', 'never-alone-core' ); ?></button>
+			<button class="na-squad-button na-squad-button--primary" type="submit"><?php echo self::render_button_content( __( 'Apply to Join Squad', 'never-alone-core' ), 'form-check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 		</form>
 		<?php
 	}
@@ -43521,13 +43801,13 @@ if ( self::current_user_can_manage_lobby( $post_id ) ) {
 				</div>
 				<div class="na-squad-actions">
 					<?php if ( $tryout_url ) : ?>
-						<a class="na-squad-button na-squad-button--primary" href="<?php echo esc_url( $tryout_url ); ?>"><?php esc_html_e( 'Tryout Lobby', 'never-alone-core' ); ?></a>
+						<a class="na-squad-button na-squad-button--primary" href="<?php echo esc_url( $tryout_url ); ?>"><?php echo self::render_button_content( __( 'Tryout Lobby', 'never-alone-core' ), 'enter' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					<?php endif; ?>
 					<?php if ( $discord_url ) : ?>
-						<a class="na-squad-button" href="<?php echo esc_url( $discord_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Discord', 'never-alone-core' ); ?></a>
+						<a class="na-squad-button" href="<?php echo esc_url( $discord_url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo self::render_button_content( __( 'Discord', 'never-alone-core' ), 'external' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					<?php endif; ?>
 					<?php if ( $social_url ) : ?>
-						<a class="na-squad-button na-squad-button--secondary" href="<?php echo esc_url( $social_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Squad Social', 'never-alone-core' ); ?></a>
+						<a class="na-squad-button na-squad-button--secondary" href="<?php echo esc_url( $social_url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo self::render_button_content( __( 'Squad Social', 'never-alone-core' ), 'external' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					<?php endif; ?>
 				</div>
 			</div>
@@ -43572,7 +43852,7 @@ if ( self::current_user_can_manage_lobby( $post_id ) ) {
 					<p><?php esc_html_e( 'No active squad lobbies right now.', 'never-alone-core' ); ?></p>
 				<?php endif; ?>
 				<?php if ( $event_tools ) : ?>
-					<a class="na-squad-button na-squad-button--secondary" href="<?php echo esc_url( home_url( '/events/' ) ); ?>"><?php esc_html_e( 'Host Squad Event', 'never-alone-core' ); ?></a>
+					<a class="na-squad-button na-squad-button--secondary" href="<?php echo esc_url( home_url( '/events/' ) ); ?>"><?php echo self::render_button_content( __( 'Host Squad Event', 'never-alone-core' ), 'calendar' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				<?php endif; ?>
 			</div>
 		</section>
@@ -43588,7 +43868,7 @@ if ( self::current_user_can_manage_lobby( $post_id ) ) {
 			<?php if ( $target_user_id ) : ?>
 				<input type="hidden" name="na_squad_target_user_id" value="<?php echo esc_attr( $target_user_id ); ?>">
 			<?php endif; ?>
-			<button class="na-squad-button <?php echo esc_attr( $button_class ); ?>" type="submit"><?php echo esc_html( $label ); ?></button>
+			<button class="na-squad-button <?php echo esc_attr( $button_class ); ?>" type="submit"><?php echo self::render_button_content( $label ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 		</form>
 		<?php
 	}
@@ -43643,9 +43923,9 @@ if ( self::current_user_can_manage_lobby( $post_id ) ) {
 				</div>
 				<?php self::render_squad_platform_chips( $squad_id, 'card' ); ?>
 				<div class="na-squad-actions">
-					<a class="na-squad-button" href="<?php echo esc_url( self::get_squad_public_url( $squad_id ) ); ?>"><?php esc_html_e( 'View Squad', 'never-alone-core' ); ?></a>
+					<a class="na-squad-button" href="<?php echo esc_url( self::get_squad_public_url( $squad_id ) ); ?>"><?php echo self::render_button_content( __( 'View Squad', 'never-alone-core' ), 'squad' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					<?php if ( $show_manage && is_user_logged_in() && self::user_can_manage_squad( get_current_user_id(), $squad_id ) ) : ?>
-						<a class="na-squad-button na-squad-button--secondary" href="<?php echo esc_url( self::get_manage_squad_url( $squad_id ) ); ?>"><?php esc_html_e( 'Manage', 'never-alone-core' ); ?></a>
+						<a class="na-squad-button na-squad-button--secondary" href="<?php echo esc_url( self::get_manage_squad_url( $squad_id ) ); ?>"><?php echo self::render_button_content( __( 'Manage', 'never-alone-core' ), 'settings' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					<?php endif; ?>
 				</div>
 			</div>
@@ -43675,7 +43955,7 @@ if ( self::current_user_can_manage_lobby( $post_id ) ) {
 				<input type="hidden" name="na_squad_action" value="invite_member">
 				<input type="hidden" name="na_squad_id" value="<?php echo esc_attr( $squad_id ); ?>">
 				<input type="text" name="na_squad_invite_user" placeholder="<?php esc_attr_e( 'Username or display name', 'never-alone-core' ); ?>">
-				<button class="na-squad-button" type="submit"><?php esc_html_e( 'Send Invite', 'never-alone-core' ); ?></button>
+				<button class="na-squad-button" type="submit"><?php echo self::render_button_content( __( 'Send Invite', 'never-alone-core' ), 'user-plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 			</form>
 		</section>
 		<?php
@@ -43886,7 +44166,7 @@ if ( self::current_user_can_manage_lobby( $post_id ) ) {
 							<input type="hidden" name="na_squad_id" value="<?php echo esc_attr( $squad_id ); ?>">
 							<input type="hidden" name="na_event_id" value="<?php echo esc_attr( $event_id ); ?>">
 							<button class="na-squad-button" type="submit">
-								<?php echo esc_html( in_array( $squad_id, $registered, true ) ? sprintf( __( 'Unregister %s', 'never-alone-core' ), get_the_title( $squad_id ) ) : sprintf( __( 'Register %s', 'never-alone-core' ), get_the_title( $squad_id ) ) ); ?>
+								<?php echo self::render_button_content( in_array( $squad_id, $registered, true ) ? sprintf( __( 'Unregister %s', 'never-alone-core' ), get_the_title( $squad_id ) ) : sprintf( __( 'Register %s', 'never-alone-core' ), get_the_title( $squad_id ) ), 'calendar' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 							</button>
 						</form>
 					<?php endif; ?>

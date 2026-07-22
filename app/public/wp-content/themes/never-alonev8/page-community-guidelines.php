@@ -207,8 +207,8 @@ get_header();
 				<h2 class="na-guidelines-safety__title"><?php esc_html_e( 'Help Keep Never Alone Safe', 'never-alone' ); ?></h2>
 				<p class="na-guidelines-safety__copy"><?php esc_html_e( 'See something off? Let our team know. Reports help us protect the community and keep the game worlds great for everyone.', 'never-alone' ); ?></p>
 				<div class="na-guidelines-safety__actions">
-					<a class="na-guidelines-button na-guidelines-button-primary" href="<?php echo esc_url( $report_url ); ?>"><?php esc_html_e( 'Report a Player', 'never-alone' ); ?></a>
-					<a class="na-guidelines-button na-guidelines-button-secondary" href="<?php echo esc_url( $support_url ); ?>"><?php esc_html_e( 'Contact Moderation', 'never-alone' ); ?></a>
+					<a class="na-guidelines-button na-guidelines-button-primary" href="<?php echo esc_url( $report_url ); ?>"><?php echo na_theme_button_content( __( 'Report a Player', 'never-alone' ), 'warning' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-guidelines-button na-guidelines-button-secondary" href="<?php echo esc_url( $support_url ); ?>"><?php echo na_theme_button_content( __( 'Contact Moderation', 'never-alone' ), 'support' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				</div>
 				<p class="na-guidelines-safety__note"><?php esc_html_e( 'All reports are reviewed by our moderation team.', 'never-alone' ); ?></p>
 			</aside>
@@ -220,12 +220,12 @@ get_header();
 				<p><?php esc_html_e( 'Join lobbies, find players, and help build a better gaming community.', 'never-alone' ); ?></p>
 			</div>
 			<div class="na-guidelines-final-cta__actions">
-				<a class="na-guidelines-button na-guidelines-button-secondary" href="<?php echo esc_url( $find_players_url ); ?>"><?php esc_html_e( 'Find Players', 'never-alone' ); ?></a>
-				<a class="na-guidelines-button na-guidelines-button-secondary" href="<?php echo esc_url( $lobbies_url ); ?>"><?php esc_html_e( 'Join Lobbies', 'never-alone' ); ?></a>
+				<a class="na-guidelines-button na-guidelines-button-secondary" href="<?php echo esc_url( $find_players_url ); ?>"><?php echo na_theme_button_content( __( 'Find Players', 'never-alone' ), 'search' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+				<a class="na-guidelines-button na-guidelines-button-secondary" href="<?php echo esc_url( $lobbies_url ); ?>"><?php echo na_theme_button_content( __( 'Join Lobbies', 'never-alone' ), 'enter' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				<?php if ( is_user_logged_in() ) : ?>
-					<a class="na-guidelines-button na-guidelines-button-primary" href="<?php echo esc_url( $app_url ); ?>"><?php esc_html_e( 'Open App', 'never-alone' ); ?></a>
+					<a class="na-guidelines-button na-guidelines-button-primary" href="<?php echo esc_url( $app_url ); ?>"><?php echo na_theme_button_content( __( 'Open App', 'never-alone' ), 'dashboard' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				<?php else : ?>
-					<a class="na-guidelines-button na-guidelines-button-primary" href="<?php echo esc_url( $register_url ); ?>"><?php esc_html_e( 'Create Account', 'never-alone' ); ?></a>
+					<a class="na-guidelines-button na-guidelines-button-primary" href="<?php echo esc_url( $register_url ); ?>"><?php echo na_theme_button_content( __( 'Create Account', 'never-alone' ), 'plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				<?php endif; ?>
 			</div>
 		</section>

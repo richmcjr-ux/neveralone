@@ -46,9 +46,9 @@ get_header();
 				<?php endif; ?>
 
 				<div class="na-login-actions">
-					<a class="na-login-link na-login-button na-login-button-primary" href="<?php echo esc_url( $app_url ); ?>"><?php esc_html_e( 'Go to App', 'never-alone' ); ?></a>
-					<a class="na-login-link na-login-button na-login-button-secondary" href="<?php echo esc_url( $dashboard_url ); ?>"><?php esc_html_e( 'Dashboard', 'never-alone' ); ?></a>
-					<a class="na-login-link na-login-button na-login-button-ghost" href="<?php echo esc_url( $logout_url ); ?>"><?php esc_html_e( 'Log Out', 'never-alone' ); ?></a>
+					<a class="na-login-link na-login-button na-login-button-primary" href="<?php echo esc_url( $app_url ); ?>"><?php echo na_theme_button_content( __( 'Go to App', 'never-alone' ), 'dashboard' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-login-link na-login-button na-login-button-secondary" href="<?php echo esc_url( $dashboard_url ); ?>"><?php echo na_theme_button_content( __( 'Dashboard', 'never-alone' ), 'dashboard' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-login-link na-login-button na-login-button-ghost" href="<?php echo esc_url( $logout_url ); ?>"><?php echo na_theme_button_content( __( 'Log Out', 'never-alone' ), 'logout' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				</div>
 			<?php else : ?>
 				<p class="na-login-kicker"><?php esc_html_e( 'Never Alone Gaming', 'never-alone' ); ?></p>
@@ -76,9 +76,9 @@ get_header();
 				</div>
 
 				<div class="na-login-links">
-					<a class="na-login-link na-login-button na-login-button-primary" href="<?php echo esc_url( $register_url ); ?>"><?php esc_html_e( 'Create Account', 'never-alone' ); ?></a>
-					<a class="na-login-link na-login-button na-login-button-secondary" href="<?php echo esc_url( $lost_password_url ); ?>"><?php esc_html_e( 'Forgot Password', 'never-alone' ); ?></a>
-					<a class="na-login-link na-login-button na-login-button-ghost" href="<?php echo esc_url( $home_url ); ?>"><?php esc_html_e( 'Back to Home', 'never-alone' ); ?></a>
+					<a class="na-login-link na-login-button na-login-button-primary" href="<?php echo esc_url( $register_url ); ?>"><?php echo na_theme_button_content( __( 'Create Account', 'never-alone' ), 'plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-login-link na-login-button na-login-button-secondary" href="<?php echo esc_url( $lost_password_url ); ?>"><?php echo na_theme_button_content( __( 'Forgot Password', 'never-alone' ), 'support' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-login-link na-login-button na-login-button-ghost" href="<?php echo esc_url( $home_url ); ?>"><?php echo na_theme_button_content( __( 'Back to Home', 'never-alone' ), 'external' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				</div>
 			<?php endif; ?>
 		</div>

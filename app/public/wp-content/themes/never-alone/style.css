@@ -8382,3 +8382,46 @@ body.na-is-loading {
 		transition: none !important;
 	}
 }
+
+.na-header-login,
+.na-header-cta,
+.na-header-button,
+.na-login-button,
+.na-register-button,
+.na-dashboard-button,
+.na-app-action,
+.na-games-button,
+.na-events-button,
+.na-guidelines-button,
+.na-rules-button {
+	align-items: center;
+	display: inline-flex;
+	gap: 0.5rem;
+	justify-content: center;
+	max-width: 100%;
+}
+
+.na-button__icon,
+.na-icon {
+	align-items: center;
+	display: inline-flex;
+	flex: 0 0 auto;
+	height: 1em;
+	justify-content: center;
+	width: 1em;
+}
+
+.na-button__icon .na-icon {
+	display: block;
+}
+
+.na-button__label {
+	line-height: 1.1;
+	min-width: 0;
+}
+
+@media (max-width: 520px) {
+	.na-button__label {
+		overflow-wrap: anywhere;
+	}
+}
