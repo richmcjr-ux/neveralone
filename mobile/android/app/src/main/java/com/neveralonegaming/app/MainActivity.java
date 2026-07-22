@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
@@ -24,10 +25,12 @@ import android.widget.TextView;
 public final class MainActivity extends Activity {
     private static final String APP_URL = "https://neveralonegaming.com/app/";
     private static final String ALLOWED_HOST = "neveralonegaming.com";
+    private static final String WORDPRESS_LOGIN_PATH = "/wp-login.php";
 
     private FrameLayout root;
     private WebView webView;
     private View errorView;
+    private boolean logoutInProgress;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,6 +44,32 @@ public final class MainActivity extends Activity {
         showWebView();
 
         webView.loadUrl(APP_URL);
+    }
+
+    @Override
+    protected void onPause() {
+        flushCookies();
+        super.onPause();
+    }
+
+    @Override
+    protected void onStop() {
+        flushCookies();
+        super.onStop();
+    }
+
+    @Override
+    protected void onDestroy() {
+        flushCookies();
+
+        if (webView != null) {
+            webView.stopLoading();
+            webView.setWebViewClient(null);
+            root.removeView(webView);
+            webView.destroy();
+        }
+
+        super.onDestroy();
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -59,8 +88,12 @@ public final class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setLoadsImagesAutomatically(true);
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setSafeBrowsingEnabled(true);
+        settings.setSupportMultipleWindows(false);
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        settings.setMediaPlaybackRequiresUserGesture(true);
 
         CookieManager cookieManager = CookieManager.getInstance();
         cookieManager.setAcceptCookie(true);
@@ -144,8 +177,24 @@ public final class MainActivity extends Activity {
         }
 
         @Override
+        public void onPageStarted(WebView view, String url, Bitmap favicon) {
+            super.onPageStarted(view, url, favicon);
+
+            Uri uri = Uri.parse(url);
+            if (isLogoutRequest(uri)) {
+                logoutInProgress = true;
+            }
+        }
+
+        @Override
         public void onPageFinished(WebView view, String url) {
             super.onPageFinished(view, url);
+            flushCookies();
+
+            if (logoutInProgress && isAllowedHost(Uri.parse(url).getHost())) {
+                finishLogout(view);
+            }
+
             showWebView();
         }
 
@@ -185,5 +234,29 @@ public final class MainActivity extends Activity {
         }
 
         return ALLOWED_HOST.equalsIgnoreCase(host) || ("www." + ALLOWED_HOST).equalsIgnoreCase(host);
+    }
+
+    private boolean isLogoutRequest(Uri uri) {
+        if (!isAllowedHost(uri.getHost())) {
+            return false;
+        }
+
+        String path = uri.getPath();
+        String action = uri.getQueryParameter("action");
+
+        return WORDPRESS_LOGIN_PATH.equals(path) && "logout".equalsIgnoreCase(action);
+    }
+
+    private void finishLogout(WebView view) {
+        logoutInProgress = false;
+        view.clearHistory();
+        view.clearCache(false);
+
+        CookieManager cookieManager = CookieManager.getInstance();
+        cookieManager.removeAllCookies(value -> cookieManager.flush());
+    }
+
+    private void flushCookies() {
+        CookieManager.getInstance().flush();
     }
 }

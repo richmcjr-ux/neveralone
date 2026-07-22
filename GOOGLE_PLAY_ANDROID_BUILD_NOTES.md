@@ -43,6 +43,45 @@ Not requested:
 - Bluetooth
 - Accessibility
 
+## Auth / Session Behavior
+
+Auth/session manual test checklist:
+
+`GOOGLE_PLAY_ANDROID_AUTH_SESSION_TESTS.md`
+
+Current Android WebView session behavior:
+
+- Opens `https://neveralonegaming.com/app/` on launch.
+- Keeps Never Alone domain URLs inside the app.
+- Opens off-domain URLs, `mailto:`, `tel:`, and other external schemes through Android external handlers.
+- Accepts first-party cookies for WordPress login/session support.
+- Blocks third-party cookies unless a future test proves they are required.
+- Flushes cookies on page finish, pause, stop, and destroy so valid WordPress auth cookies can persist after app restart.
+- Detects WordPress logout requests at `/wp-login.php?action=logout`.
+- After logout completes on the Never Alone host, clears WebView history/cache and removes WebView cookies so Back does not reveal stale authenticated pages.
+- Shows the existing offline/no-network Retry state for main-frame load failures.
+
+WebView settings used for auth/app compatibility:
+
+- JavaScript enabled for the WordPress/PWA app.
+- DOM storage enabled for app state.
+- Database storage enabled for WebView-backed site storage.
+- Default WebView cache policy.
+- File access disabled.
+- Content access disabled.
+- Mixed content blocked.
+- Safe Browsing enabled.
+- Multiple windows disabled.
+- JavaScript pop-up windows disabled.
+- Media playback requires user gesture.
+- Cleartext traffic disabled in the Android manifest.
+
+Known auth/session risks to test on emulator/device:
+
+- WordPress login cookies must be verified after app close/reopen.
+- Logout should be tested with the real site to confirm server-side auth cookies are expired before local cleanup runs.
+- Registration redirect behavior depends on the live WordPress registration flow.
+- Third-party OAuth/social login flows, if added later, may require a separate external-browser or Custom Tabs strategy.
 ## Local Tool Verification
 
 From the repo root:
