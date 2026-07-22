@@ -29997,11 +29997,22 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 				<section class="na-dashboard-account-actions" aria-label="<?php esc_attr_e( 'Account actions', 'never-alone-core' ); ?>">
 					<div>
 						<h2 class="na-dashboard-account-actions__title"><?php esc_html_e( 'Account Actions', 'never-alone-core' ); ?></h2>
-						<p class="na-dashboard-account-actions__copy"><?php esc_html_e( 'Manage your session or leave the command center.', 'never-alone-core' ); ?></p>
+						<p class="na-dashboard-account-actions__copy"><?php esc_html_e( 'Manage your profile, get help, or leave the command center.', 'never-alone-core' ); ?></p>
 					</div>
-					<a class="na-dashboard-button na-dashboard-logout-button na-logout-button" href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>">
-						<?php esc_html_e( 'Log Out', 'never-alone-core' ); ?>
-					</a>
+					<div class="na-dashboard-account-actions__links">
+						<a class="na-dashboard-button na-dashboard-button-secondary" href="<?php echo esc_url( home_url( '/match-profile/' ) ); ?>">
+							<?php esc_html_e( 'Match Profile', 'never-alone-core' ); ?>
+						</a>
+						<a class="na-dashboard-button na-dashboard-button-secondary" href="<?php echo esc_url( home_url( '/avatars/' ) ); ?>">
+							<?php esc_html_e( 'Avatar Settings', 'never-alone-core' ); ?>
+						</a>
+						<a class="na-dashboard-button na-dashboard-button-secondary" href="<?php echo esc_url( home_url( '/support/' ) ); ?>">
+							<?php esc_html_e( 'Support', 'never-alone-core' ); ?>
+						</a>
+						<a class="na-dashboard-button na-dashboard-logout-button na-logout-button" href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>">
+							<?php esc_html_e( 'Log Out', 'never-alone-core' ); ?>
+						</a>
+					</div>
 				</section>
 				<?php
 			},
@@ -30089,6 +30100,7 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 			array(
 				'limit'            => 8,
 				'section_controls' => '1',
+				'legacy'           => '0',
 			),
 			$atts,
 			'na_user_dashboard'
@@ -30126,6 +30138,12 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 			self::na_perf_mark( 'Shortcode end: na_user_dashboard banned' );
 
 			return $html;
+		}
+
+		$use_legacy_dashboard = in_array( strtolower( (string) $atts['legacy'] ), array( '1', 'true', 'yes', 'on' ), true );
+		if ( ! $use_legacy_dashboard ) {
+			self::na_perf_mark( 'Shortcode delegated to tabbed dashboard: na_user_dashboard' );
+			return self::render_dashboard_tabs( $user_id );
 		}
 
 		$user             = wp_get_current_user();

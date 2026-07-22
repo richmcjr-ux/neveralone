@@ -18400,50 +18400,7 @@
    Dashboard Collapsible Sections
 ================================================== */
 .na-dashboard-section-controls {
-	align-items: center;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 10px;
-	justify-content: flex-end;
-	margin: 0 0 16px;
-	min-width: 0;
-	width: 100%;
-}
-
-.na-dashboard-expand-all,
-.na-dashboard-collapse-all {
-	align-items: center;
-	background: rgba(8, 18, 38, 0.78);
-	border: 1px solid rgba(103, 232, 249, 0.3);
-	border-radius: 999px;
-	color: #dbeafe;
-	cursor: pointer;
-	display: inline-flex;
-	font-size: 0.82rem;
-	font-weight: 800;
-	justify-content: center;
-	letter-spacing: 0;
-	line-height: 1.1;
-	min-height: 38px;
-	padding: 10px 16px;
-	text-decoration: none;
-	transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
-	white-space: nowrap;
-}
-
-.na-dashboard-collapse-all {
-	border-color: rgba(216, 180, 254, 0.28);
-	color: #f5d0fe;
-}
-
-.na-dashboard-expand-all:focus,
-.na-dashboard-expand-all:hover,
-.na-dashboard-collapse-all:focus,
-.na-dashboard-collapse-all:hover {
-	border-color: rgba(34, 211, 238, 0.58);
-	box-shadow: 0 0 22px rgba(34, 211, 238, 0.14);
-	outline: none;
-	transform: translateY(-1px);
+	display: none;
 }
 
 .na-dashboard-section {
@@ -18992,15 +18949,74 @@
 	margin: 0;
 }
 
+.na-dashboard-account-actions {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 18px;
+	justify-content: space-between;
+}
+
+.na-dashboard-account-actions__title {
+	color: #f8fbff;
+	margin: 0;
+}
+
+.na-dashboard-account-actions__copy {
+	color: #aebde0;
+	margin: 6px 0 0;
+}
+
+.na-dashboard-account-actions__links {
+	display: flex;
+	flex: 1 1 320px;
+	flex-wrap: wrap;
+	gap: 10px;
+	justify-content: flex-end;
+	min-width: 0;
+}
+
+.na-dashboard-account-actions__links .na-dashboard-button {
+	align-items: center;
+	background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(168, 85, 247, 0.18));
+	border: 1px solid rgba(103, 232, 249, 0.28);
+	border-radius: 999px;
+	color: #f8fbff;
+	display: inline-flex;
+	font-weight: 800;
+	justify-content: center;
+	min-height: 42px;
+	padding: 10px 16px;
+	text-decoration: none;
+	transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.na-dashboard-account-actions__links .na-dashboard-button:hover,
+.na-dashboard-account-actions__links .na-dashboard-button:focus {
+	border-color: rgba(34, 211, 238, 0.6);
+	box-shadow: 0 0 22px rgba(34, 211, 238, 0.16);
+	outline: none;
+	transform: translateY(-1px);
+}
+
+.na-dashboard-account-actions__links .na-dashboard-logout-button {
+	background: linear-gradient(135deg, rgba(236, 72, 153, 0.2), rgba(168, 85, 247, 0.18));
+	border-color: rgba(236, 72, 153, 0.35);
+}
+
 @media (max-width: 760px) {
 	.na-dashboard-section-controls {
 		justify-content: stretch;
 	}
 
-	.na-dashboard-expand-all,
-	.na-dashboard-collapse-all {
+	.na-dashboard-account-actions,
+	.na-dashboard-account-actions__links {
+		align-items: stretch;
+		justify-content: stretch;
+	}
+
+	.na-dashboard-account-actions__links .na-dashboard-button {
 		flex: 1 1 140px;
-		min-height: 42px;
 	}
 
 	.na-dashboard-section {
