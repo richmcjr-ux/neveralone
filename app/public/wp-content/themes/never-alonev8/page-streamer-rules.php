@@ -255,12 +255,12 @@ get_header();
 			</div>
 			<div class="na-rules-cta__actions">
 				<?php if ( is_user_logged_in() ) : ?>
-					<a class="na-rules-button na-rules-button-primary" href="<?php echo esc_url( $application_url ); ?>"><?php esc_html_e( 'Apply to Creator Program', 'never-alone' ); ?></a>
-					<a class="na-rules-button na-rules-button-secondary" href="<?php echo esc_url( $dashboard_url ); ?>"><?php esc_html_e( 'Open Creator Dashboard', 'never-alone' ); ?></a>
-					<a class="na-rules-button na-rules-button-secondary" href="<?php echo esc_url( $program_url ); ?>"><?php esc_html_e( 'Streamer Program', 'never-alone' ); ?></a>
+					<a class="na-rules-button na-rules-button-primary" href="<?php echo esc_url( $application_url ); ?>"><?php echo na_theme_button_content( __( 'Apply to Creator Program', 'never-alone' ), 'form-check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-rules-button na-rules-button-secondary" href="<?php echo esc_url( $dashboard_url ); ?>"><?php echo na_theme_button_content( __( 'Open Creator Dashboard', 'never-alone' ), 'creator' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-rules-button na-rules-button-secondary" href="<?php echo esc_url( $program_url ); ?>"><?php echo na_theme_button_content( __( 'Streamer Program', 'never-alone' ), 'creator' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				<?php else : ?>
-					<a class="na-rules-button na-rules-button-primary" href="<?php echo esc_url( $register_url ); ?>"><?php esc_html_e( 'Create Account', 'never-alone' ); ?></a>
-					<a class="na-rules-button na-rules-button-secondary" href="<?php echo esc_url( $login_url ); ?>"><?php esc_html_e( 'Log In', 'never-alone' ); ?></a>
+					<a class="na-rules-button na-rules-button-primary" href="<?php echo esc_url( $register_url ); ?>"><?php echo na_theme_button_content( __( 'Create Account', 'never-alone' ), 'plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-rules-button na-rules-button-secondary" href="<?php echo esc_url( $login_url ); ?>"><?php echo na_theme_button_content( __( 'Log In', 'never-alone' ), 'id-card' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				<?php endif; ?>
 			</div>
 		</section>

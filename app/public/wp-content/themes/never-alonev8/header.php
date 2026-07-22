@@ -108,24 +108,24 @@ $na_can_access_wp_admin = is_user_logged_in() && function_exists( 'na_user_can_a
 			<?php if ( is_user_logged_in() ) : ?>
 				<?php if ( $na_can_access_wp_admin ) : ?>
 					<a class="na-header-login" href="<?php echo esc_url( home_url( '/dashboard/' ) ); ?>">
-						<?php esc_html_e( 'Dashboard', 'never-alone' ); ?>
+						<?php echo na_theme_button_content( __( 'Dashboard', 'never-alone' ), 'dashboard' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</a>
 				<?php else : ?>
 					<a class="na-header-login" href="<?php echo esc_url( home_url( '/app/' ) ); ?>">
-						<?php esc_html_e( 'App', 'never-alone' ); ?>
+						<?php echo na_theme_button_content( __( 'App', 'never-alone' ), 'dashboard' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</a>
 				<?php endif; ?>
 			<?php else : ?>
 				<a class="na-header-login" href="<?php echo esc_url( $na_login_url ); ?>">
-					<?php esc_html_e( 'Login', 'never-alone' ); ?>
+					<?php echo na_theme_button_content( __( 'Login', 'never-alone' ), 'id-card' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</a>
 				<a class="na-header-login" href="<?php echo esc_url( $na_create_account_url ); ?>">
-					<?php esc_html_e( 'Create Account', 'never-alone' ); ?>
+					<?php echo na_theme_button_content( __( 'Create Account', 'never-alone' ), 'plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</a>
 			<?php endif; ?>
 
 			<a class="na-header-cta" href="<?php echo esc_url( home_url( '/create-lobby/' ) ); ?>">
-				<?php esc_html_e( 'Create Lobby', 'never-alone' ); ?>
+				<?php echo na_theme_button_content( __( 'Create Lobby', 'never-alone' ), 'crosshair' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			</a>
 		</div>
 

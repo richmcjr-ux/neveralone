@@ -9,6 +9,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once get_template_directory() . '/inc/seo.php';
 
+if ( ! function_exists( 'na_theme_button_content' ) ) {
+	function na_theme_button_content( string $label, string $icon_key = '' ): string {
+		$label = sanitize_text_field( $label );
+		$icon  = '';
+
+		if ( '' !== $icon_key && class_exists( 'VR_Game_Lobby_Core', false ) && is_callable( array( 'VR_Game_Lobby_Core', 'render_icon' ) ) ) {
+			$icon = (string) VR_Game_Lobby_Core::render_icon( $icon_key );
+		}
+
+		if ( '' === $icon ) {
+			return esc_html( $label );
+		}
+
+		return sprintf(
+			'<span class="na-button__icon">%1$s</span><span class="na-button__label">%2$s</span>',
+			$icon,
+			esc_html( $label )
+		);
+	}
+}
+
 if ( ! function_exists( 'na_register_never_alone_core_shortcodes_if_available' ) ) {
 	function na_register_never_alone_core_shortcodes_if_available(): void {
 		if ( ! class_exists( 'VR_Game_Lobby_Core', false ) ) {

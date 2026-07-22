@@ -24936,3 +24936,67 @@ body.na-marketing-tool-page .na-marketing-actions {
 		width: 100%;
 	}
 }
+
+.na-button,
+.na-dashboard-button,
+.na-user-dashboard__button,
+.na-gear-button,
+.na-lobby-button,
+.na-single-lobby-button,
+.vr-single-lobby__button,
+.vr-create-lobby__button,
+.na-squad-button,
+.na-creator-button,
+.na-streamer-button,
+.na-trophy-clip-button,
+.na-calendar-assistant__button,
+.na-tradepilot-launch,
+.na-tradepilot-download-button,
+.na-support-submit,
+.na-platform-invite-button,
+.na-referral-copy-button,
+.na-friend-notifications__cta,
+.na-mobile-app-action-button,
+.na-mobile-app-nav-button,
+.na-event-squads__button,
+.na-friends__button,
+.na-friend-accept,
+.na-friend-decline,
+.na-dashboard-player-search__button {
+	align-items: center;
+	display: inline-flex;
+	gap: 0.5rem;
+	justify-content: center;
+	max-width: 100%;
+}
+
+.na-button__icon,
+.na-icon {
+	align-items: center;
+	display: inline-flex;
+	flex: 0 0 auto;
+	height: 1em;
+	justify-content: center;
+	width: 1em;
+}
+
+.na-button__icon .na-icon {
+	display: block;
+}
+
+.na-button__label {
+	line-height: 1.1;
+	min-width: 0;
+}
+
+.na-dashboard-tab__icon .na-icon {
+	display: block;
+	height: 1em;
+	width: 1em;
+}
+
+@media (max-width: 520px) {
+	.na-button__label {
+		overflow-wrap: anywhere;
+	}
+}

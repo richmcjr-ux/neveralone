@@ -251,12 +251,12 @@ get_header();
 			</div>
 			<div class="na-rules-cta__actions">
 				<?php if ( is_user_logged_in() ) : ?>
-					<a class="na-rules-button na-rules-button-primary" href="<?php echo esc_url( $app_url ); ?>"><?php esc_html_e( 'Open App', 'never-alone' ); ?></a>
-					<a class="na-rules-button na-rules-button-secondary" href="<?php echo esc_url( $lobbies_url ); ?>"><?php esc_html_e( 'Find Lobbies', 'never-alone' ); ?></a>
-					<a class="na-rules-button na-rules-button-secondary" href="<?php echo esc_url( $find_players_url ); ?>"><?php esc_html_e( 'Find Players', 'never-alone' ); ?></a>
+					<a class="na-rules-button na-rules-button-primary" href="<?php echo esc_url( $app_url ); ?>"><?php echo na_theme_button_content( __( 'Open App', 'never-alone' ), 'dashboard' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-rules-button na-rules-button-secondary" href="<?php echo esc_url( $lobbies_url ); ?>"><?php echo na_theme_button_content( __( 'Find Lobbies', 'never-alone' ), 'lobby' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-rules-button na-rules-button-secondary" href="<?php echo esc_url( $find_players_url ); ?>"><?php echo na_theme_button_content( __( 'Find Players', 'never-alone' ), 'search' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				<?php else : ?>
-					<a class="na-rules-button na-rules-button-primary" href="<?php echo esc_url( $register_url ); ?>"><?php esc_html_e( 'Create Account', 'never-alone' ); ?></a>
-					<a class="na-rules-button na-rules-button-secondary" href="<?php echo esc_url( $login_url ); ?>"><?php esc_html_e( 'Log In', 'never-alone' ); ?></a>
+					<a class="na-rules-button na-rules-button-primary" href="<?php echo esc_url( $register_url ); ?>"><?php echo na_theme_button_content( __( 'Create Account', 'never-alone' ), 'plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="na-rules-button na-rules-button-secondary" href="<?php echo esc_url( $login_url ); ?>"><?php echo na_theme_button_content( __( 'Log In', 'never-alone' ), 'id-card' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				<?php endif; ?>
 			</div>
 		</section>

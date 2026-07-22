@@ -7,6 +7,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( ! function_exists( 'na_theme_button_content' ) ) {
+	function na_theme_button_content( string $label, string $icon_key = '' ): string {
+		$label = sanitize_text_field( $label );
+		$icon  = '';
+
+		if ( '' !== $icon_key && class_exists( 'VR_Game_Lobby_Core', false ) && is_callable( array( 'VR_Game_Lobby_Core', 'render_icon' ) ) ) {
+			$icon = (string) VR_Game_Lobby_Core::render_icon( $icon_key );
+		}
+
+		if ( '' === $icon ) {
+			return esc_html( $label );
+		}
+
+		return sprintf(
+			'<span class="na-button__icon">%1$s</span><span class="na-button__label">%2$s</span>',
+			$icon,
+			esc_html( $label )
+		);
+	}
+}
+
 function na_setup_theme(): void {
 	add_theme_support( 'title-tag' );
 	add_theme_support( 'post-thumbnails' );
