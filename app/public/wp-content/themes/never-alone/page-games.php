@@ -167,7 +167,7 @@ get_header();
 					<h2 class="na-games-section-title"><?php esc_html_e( 'Supported Games', 'never-alone' ); ?></h2>
 					<p class="na-games-section-copy"><?php esc_html_e( 'Browse the worlds where Never Alone players are already forming squads.', 'never-alone' ); ?></p>
 				</div>
-				<a class="na-games-section-link" href="<?php echo esc_url( home_url( '/communities/' ) ); ?>"><?php esc_html_e( 'View All', 'never-alone' ); ?></a>
+				<a class="na-games-section-link" href="<?php echo esc_url( home_url( '/games/' ) ); ?>"><?php esc_html_e( 'View All', 'never-alone' ); ?></a>
 			</div>
 
 			<?php if ( $shortcode_ready && $has_communities ) : ?>

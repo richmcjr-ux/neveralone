@@ -66,7 +66,7 @@ $na_can_access_wp_admin = is_user_logged_in() && function_exists( 'na_user_can_a
 						<a href="<?php echo esc_url( home_url( '/lobbies/' ) ); ?>"><?php esc_html_e( 'Lobbies', 'never-alone' ); ?></a>
 						<ul class="sub-menu">
 							<li><a href="<?php echo esc_url( home_url( '/vr-lobby-hub/' ) ); ?>"><?php esc_html_e( 'VR Lobby Hub', 'never-alone' ); ?></a></li>
-							<li><a href="<?php echo esc_url( home_url( '/cross-platform-hub/' ) ); ?>"><?php esc_html_e( 'Cross-Platform Hub', 'never-alone' ); ?></a></li>
+							<li><a href="<?php echo esc_url( home_url( '/cross-platform-lobby-hub/' ) ); ?>"><?php esc_html_e( 'Cross-Platform Hub', 'never-alone' ); ?></a></li>
 							<li><a href="<?php echo esc_url( home_url( '/lobbies/' ) ); ?>"><?php esc_html_e( 'All Lobbies', 'never-alone' ); ?></a></li>
 							<li><a href="<?php echo esc_url( home_url( '/recommended-lobbies/' ) ); ?>"><?php esc_html_e( 'Recommended Lobbies', 'never-alone' ); ?></a></li>
 							<li><a href="<?php echo esc_url( home_url( '/create-lobby/' ) ); ?>"><?php esc_html_e( 'Create Lobby', 'never-alone' ); ?></a></li>
@@ -89,11 +89,11 @@ $na_can_access_wp_admin = is_user_logged_in() && function_exists( 'na_user_can_a
 					<li><a href="<?php echo esc_url( home_url( '/avatars/' ) ); ?>"><?php esc_html_e( 'Avatars', 'never-alone' ); ?></a></li>
 
 					<li class="menu-item-has-children">
-						<a href="<?php echo esc_url( home_url( '/community/' ) ); ?>"><?php esc_html_e( 'Community', 'never-alone' ); ?></a>
+						<a href="<?php echo esc_url( home_url( '/vr-lobby-hub/' ) ); ?>"><?php esc_html_e( 'Community', 'never-alone' ); ?></a>
 						<ul class="sub-menu">
 							<li><a href="<?php echo esc_url( home_url( '/find-players/' ) ); ?>"><?php esc_html_e( 'Find Players', 'never-alone' ); ?></a></li>
 							<li><a href="<?php echo esc_url( home_url( '/friends/' ) ); ?>"><?php esc_html_e( 'Friends', 'never-alone' ); ?></a></li>
-							<li><a href="<?php echo esc_url( home_url( '/invite/' ) ); ?>"><?php esc_html_e( 'Invite Friends', 'never-alone' ); ?></a></li>
+							<li><a href="<?php echo esc_url( home_url( '/invite-friends/' ) ); ?>"><?php esc_html_e( 'Invite Friends', 'never-alone' ); ?></a></li>
 							<li><a href="<?php echo esc_url( home_url( '/streamer-program/' ) ); ?>"><?php esc_html_e( 'Streamer Program', 'never-alone' ); ?></a></li>
 							<li><a href="<?php echo esc_url( home_url( '/community-guidelines/' ) ); ?>"><?php esc_html_e( 'Community Guidelines', 'never-alone' ); ?></a></li>
 						</ul>
@@ -159,7 +159,7 @@ $na_can_access_wp_admin = is_user_logged_in() && function_exists( 'na_user_can_a
 				<li><a href="<?php echo esc_url( home_url( '/events/' ) ); ?>"><?php esc_html_e( 'Events', 'never-alone' ); ?></a></li>
 				<li><a href="<?php echo esc_url( home_url( '/leaderboards/' ) ); ?>"><?php esc_html_e( 'Leaderboards', 'never-alone' ); ?></a></li>
 				<li><a href="<?php echo esc_url( home_url( '/avatars/' ) ); ?>"><?php esc_html_e( 'Avatars', 'never-alone' ); ?></a></li>
-				<li><a href="<?php echo esc_url( home_url( '/community/' ) ); ?>"><?php esc_html_e( 'Community', 'never-alone' ); ?></a></li>
+				<li><a href="<?php echo esc_url( home_url( '/vr-lobby-hub/' ) ); ?>"><?php esc_html_e( 'Community', 'never-alone' ); ?></a></li>
 				<li><a href="<?php echo esc_url( home_url( '/dashboard/' ) ); ?>"><?php esc_html_e( 'Dashboard', 'never-alone' ); ?></a></li>
 				<li><a href="<?php echo esc_url( home_url( '/create-lobby/' ) ); ?>"><?php esc_html_e( 'Create Lobby', 'never-alone' ); ?></a></li>
 			</ul>

@@ -54,7 +54,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<ul class="na-footer-menu">
 						<li><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Home', 'never-alone' ); ?></a></li>
 						<li><a href="<?php echo esc_url( home_url( '/vr-lobby-hub/' ) ); ?>"><?php esc_html_e( 'VR Lobby Hub', 'never-alone' ); ?></a></li>
-						<li><a href="<?php echo esc_url( home_url( '/cross-platform-hub/' ) ); ?>"><?php esc_html_e( 'Cross-Platform Hub', 'never-alone' ); ?></a></li>
+						<li><a href="<?php echo esc_url( home_url( '/cross-platform-lobby-hub/' ) ); ?>"><?php esc_html_e( 'Cross-Platform Hub', 'never-alone' ); ?></a></li>
 						<li><a href="<?php echo esc_url( home_url( '/games/' ) ); ?>"><?php esc_html_e( 'Games', 'never-alone' ); ?></a></li>
 						<li><a href="<?php echo esc_url( home_url( '/events/' ) ); ?>"><?php esc_html_e( 'Events', 'never-alone' ); ?></a></li>
 						<li><a href="<?php echo esc_url( home_url( '/leaderboards/' ) ); ?>"><?php esc_html_e( 'Leaderboards', 'never-alone' ); ?></a></li>
@@ -106,11 +106,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 					?>
 				<?php else : ?>
 					<ul class="na-footer-menu">
-						<li><a href="<?php echo esc_url( home_url( '/invite/' ) ); ?>"><?php esc_html_e( 'Invite Friends', 'never-alone' ); ?></a></li>
+						<li><a href="<?php echo esc_url( home_url( '/invite-friends/' ) ); ?>"><?php esc_html_e( 'Invite Friends', 'never-alone' ); ?></a></li>
 						<li><a href="<?php echo esc_url( home_url( '/streamer-program/' ) ); ?>"><?php esc_html_e( 'Streamer Program', 'never-alone' ); ?></a></li>
 						<li><a href="<?php echo esc_url( home_url( '/community-guidelines/' ) ); ?>"><?php esc_html_e( 'Community Guidelines', 'never-alone' ); ?></a></li>
 						<li><a href="<?php echo esc_url( home_url( '/support/' ) ); ?>"><?php esc_html_e( 'Support', 'never-alone' ); ?></a></li>
-						<li><a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>"><?php esc_html_e( 'Contact', 'never-alone' ); ?></a></li>
+						<li><a href="<?php echo esc_url( home_url( '/sitemap/' ) ); ?>"><?php esc_html_e( 'Sitemap', 'never-alone' ); ?></a></li>
 					</ul>
 				<?php endif; ?>
 			</div>
@@ -122,7 +122,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 			<nav class="na-footer-legal" aria-label="<?php esc_attr_e( 'Legal links', 'never-alone' ); ?>">
 				<a href="<?php echo esc_url( home_url( '/privacy-policy/' ) ); ?>"><?php esc_html_e( 'Privacy Policy', 'never-alone' ); ?></a>
-				<a href="<?php echo esc_url( home_url( '/terms/' ) ); ?>"><?php esc_html_e( 'Terms of Service', 'never-alone' ); ?></a>
+				<a href="<?php echo esc_url( home_url( '/terms-of-service/' ) ); ?>"><?php esc_html_e( 'Terms of Service', 'never-alone' ); ?></a>
 				<a href="<?php echo esc_url( home_url( '/rewards-rules/' ) ); ?>"><?php esc_html_e( 'Rewards Rules', 'never-alone' ); ?></a>
 			</nav>
 		</div>
@@ -149,7 +149,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<a class="na-mobile-app-drawer-link" href="<?php echo esc_url( $find_players_url ); ?>"><?php esc_html_e( 'Find Players', 'never-alone' ); ?></a>
 			<a class="na-mobile-app-drawer-link" href="<?php echo esc_url( home_url( '/match-profile/' ) ); ?>"><?php esc_html_e( 'Match Profile', 'never-alone' ); ?></a>
 			<a class="na-mobile-app-drawer-link" href="<?php echo esc_url( home_url( '/leaderboards/' ) ); ?>"><?php esc_html_e( 'Leaderboards', 'never-alone' ); ?></a>
-			<a class="na-mobile-app-drawer-link" href="<?php echo esc_url( home_url( '/invite/' ) ); ?>"><?php esc_html_e( 'Invite Friends', 'never-alone' ); ?></a>
+			<a class="na-mobile-app-drawer-link" href="<?php echo esc_url( home_url( '/invite-friends/' ) ); ?>"><?php esc_html_e( 'Invite Friends', 'never-alone' ); ?></a>
 			<a class="na-mobile-app-drawer-link" href="<?php echo esc_url( home_url( '/rewards/' ) ); ?>"><?php esc_html_e( 'Rewards', 'never-alone' ); ?></a>
 			<a class="na-mobile-app-drawer-link" href="<?php echo esc_url( home_url( '/streamer-program/' ) ); ?>"><?php esc_html_e( 'Streamer Program', 'never-alone' ); ?></a>
 			<a class="na-mobile-app-drawer-link" href="<?php echo esc_url( home_url( '/support/' ) ); ?>"><?php esc_html_e( 'Support', 'never-alone' ); ?></a>
