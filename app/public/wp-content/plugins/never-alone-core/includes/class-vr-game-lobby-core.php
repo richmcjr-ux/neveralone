@@ -141,6 +141,7 @@ final class VR_Game_Lobby_Core {
 		add_action( 'template_redirect', array( __CLASS__, 'handle_match_profile_form' ) );
 		add_action( 'template_redirect', array( __CLASS__, 'handle_avatar_editor_form' ) );
 		add_action( 'template_redirect', array( __CLASS__, 'maybe_disable_private_status_cache' ), 0 );
+		add_action( 'template_redirect', array( __CLASS__, 'maybe_redirect_legacy_cross_platform_hub' ), 2 );
 		add_action( 'template_redirect', array( __CLASS__, 'handle_tradepilot_windows_download' ), 1 );
 		add_action( 'template_redirect', array( __CLASS__, 'handle_player_status_form' ) );
 		add_action( 'template_redirect', array( __CLASS__, 'handle_join_hangout_space_action' ) );
@@ -295,6 +296,7 @@ final class VR_Game_Lobby_Core {
 		add_shortcode( 'na_rank_progress', array( __CLASS__, 'render_rank_progress_shortcode' ) );
 		add_shortcode( 'na_rewards_wallet', array( __CLASS__, 'render_rewards_wallet_shortcode' ) );
 		add_shortcode( 'na_platform_invite', array( __CLASS__, 'render_platform_invite_shortcode' ) );
+		add_shortcode( 'na_invite_friends', array( __CLASS__, 'render_platform_invite_shortcode' ) );
 		add_shortcode( 'na_leaderboard', array( __CLASS__, 'render_leaderboard_shortcode' ) );
 		add_shortcode( 'na_top_players', array( __CLASS__, 'render_top_players_shortcode' ) );
 		add_shortcode( 'na_lobby_chat', array( __CLASS__, 'render_lobby_chat_shortcode' ) );
@@ -325,6 +327,7 @@ final class VR_Game_Lobby_Core {
 		add_shortcode( 'na_squad_profile', array( __CLASS__, 'render_squad_profile_shortcode' ) );
 		add_shortcode( 'na_squad_leaderboard', array( __CLASS__, 'render_squad_leaderboard_shortcode' ) );
 		add_shortcode( 'na_support_form', array( __CLASS__, 'render_support_form_shortcode' ) );
+		add_shortcode( 'na_html_sitemap', array( __CLASS__, 'render_html_sitemap_shortcode' ) );
 		add_shortcode( 'na_gear_store', array( __CLASS__, 'render_gear_store_shortcode' ) );
 		add_shortcode( 'na_official_gear', array( __CLASS__, 'render_official_gear_shortcode' ) );
 		add_shortcode( 'na_creator_gear', array( __CLASS__, 'render_creator_gear_shortcode' ) );
@@ -904,6 +907,19 @@ final class VR_Game_Lobby_Core {
 		return trim( $path, '/' );
 	}
 
+
+	public static function maybe_redirect_legacy_cross_platform_hub(): void {
+		if ( is_admin() || wp_doing_ajax() || wp_doing_cron() ) {
+			return;
+		}
+
+		if ( 'cross-platform-hub' !== self::current_request_path() ) {
+			return;
+		}
+
+		wp_safe_redirect( home_url( '/cross-platform-lobby-hub/' ), 301 );
+		exit;
+	}
 	private static function request_path_matches( array $slugs ): bool {
 		$request_path = self::current_request_path();
 
@@ -6853,6 +6869,16 @@ final class VR_Game_Lobby_Core {
 				'content' => '[vr_game_lobbies]',
 			),
 			array(
+				'title'   => __( 'Cross-Platform Lobby Hub', 'never-alone-core' ),
+				'slug'    => 'cross-platform-lobby-hub',
+				'content' => '[vr_game_lobbies hub="cross_platform"]',
+			),
+			array(
+				'title'   => __( 'VR Lobby Hub', 'never-alone-core' ),
+				'slug'    => 'vr-lobby-hub',
+				'content' => '[vr_game_lobbies hub="vr"]',
+			),
+			array(
 				'title'   => __( 'Games', 'never-alone-core' ),
 				'slug'    => 'games',
 				'content' => '',
@@ -6944,6 +6970,11 @@ final class VR_Game_Lobby_Core {
 			),
 			array(
 				'title'   => __( 'Invite Friends', 'never-alone-core' ),
+				'slug'    => 'invite-friends',
+				'content' => '[na_invite_friends]',
+			),
+			array(
+				'title'   => __( 'Invite', 'never-alone-core' ),
 				'slug'    => 'invite',
 				'content' => '[na_platform_invite]',
 			),
@@ -7086,7 +7117,7 @@ final class VR_Game_Lobby_Core {
 			array(
 				'title'   => __( 'Sitemap', 'never-alone-core' ),
 				'slug'    => 'sitemap',
-				'content' => '',
+				'content' => '[na_html_sitemap]',
 			),
 			array(
 				'title'   => __( 'Community Guidelines', 'never-alone-core' ),
@@ -7097,6 +7128,16 @@ final class VR_Game_Lobby_Core {
 				'title'   => __( 'Rewards Rules', 'never-alone-core' ),
 				'slug'    => 'rewards-rules',
 				'content' => __( 'Rewards rules coming soon.', 'never-alone-core' ),
+			),
+			array(
+				'title'   => __( 'Privacy Policy', 'never-alone-core' ),
+				'slug'    => 'privacy-policy',
+				'content' => __( 'Privacy policy details are being finalized. For privacy questions, please contact support.', 'never-alone-core' ),
+			),
+			array(
+				'title'   => __( 'Terms of Service', 'never-alone-core' ),
+				'slug'    => 'terms-of-service',
+				'content' => __( 'Terms of service details are being finalized. For account or community questions, please contact support.', 'never-alone-core' ),
 			),
 		);
 	}
@@ -7127,7 +7168,7 @@ final class VR_Game_Lobby_Core {
 
 				$existing_content        = trim( (string) $existing->post_content );
 				$normalized_content      = strtolower( preg_replace( '/\s+/', ' ', wp_strip_all_tags( $existing_content ) ) );
-				$can_fill_empty_content  = in_array( $slug, array( 'support', 'creator-hub', 'streamer-program', 'tradepilot', 'calendar-assistant' ), true ) && '' === $existing_content;
+				$can_fill_empty_content  = in_array( $slug, array( 'support', 'creator-hub', 'streamer-program', 'tradepilot', 'calendar-assistant', 'cross-platform-lobby-hub', 'vr-lobby-hub', 'invite-friends', 'sitemap', 'privacy-policy', 'terms-of-service' ), true ) && '' === $existing_content;
 				$is_streamer_placeholder = 'streamer-program' === $slug && in_array(
 					$normalized_content,
 					array(
@@ -13204,7 +13245,7 @@ final class VR_Game_Lobby_Core {
 					<a class="na-trophy-clip-button" href="<?php echo esc_url( home_url( '/create-lobby/' ) ); ?>"><?php esc_html_e( 'Create Lobby', 'never-alone-core' ); ?></a>
 					<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/submit-clip/' ) ); ?>"><?php esc_html_e( 'Submit Trophy Clip', 'never-alone-core' ); ?></a>
 					<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/events/' ) ); ?>"><?php esc_html_e( 'Host Event', 'never-alone-core' ); ?></a>
-					<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/invite/' ) ); ?>"><?php esc_html_e( 'Invite Friends', 'never-alone-core' ); ?></a>
+					<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/invite-friends/' ) ); ?>"><?php esc_html_e( 'Invite Friends', 'never-alone-core' ); ?></a>
 					<a class="na-trophy-clip-button na-trophy-clip-button--secondary" href="<?php echo esc_url( home_url( '/streamer-program/' ) ); ?>"><?php esc_html_e( 'View Streamer Program', 'never-alone-core' ); ?></a>
 				</div>
 
@@ -16357,7 +16398,7 @@ final class VR_Game_Lobby_Core {
 		}
 
 		// Filter out corrupted multibyte sequences and raw emoji that commonly arrive malformed.
-		if ( preg_match( '/(?:Ã|Â|â|ð|&#[0-9]+;|[^\x20-\x7E])/', $icon ) ) {
+		if ( preg_match( '/(?:Ãƒ|Ã‚|Ã¢|Ã°|&#[0-9]+;|[^\x20-\x7E])/', $icon ) ) {
 			return '';
 		}
 
@@ -22600,6 +22641,76 @@ final class VR_Game_Lobby_Core {
 		echo '<div class="na-support-notice na-support-notice--error">' . esc_html__( 'Your message could not be sent. Please try again.', 'never-alone-core' ) . '</div>';
 	}
 
+	public static function render_html_sitemap_shortcode( $atts = array() ): string {
+		$groups = array(
+			__( 'Explore', 'never-alone-core' ) => array(
+				array( 'label' => __( 'Home', 'never-alone-core' ), 'url' => home_url( '/' ) ),
+				array( 'label' => __( 'Lobbies', 'never-alone-core' ), 'slug' => 'lobbies' ),
+				array( 'label' => __( 'VR Lobby Hub', 'never-alone-core' ), 'slug' => 'vr-lobby-hub' ),
+				array( 'label' => __( 'Games', 'never-alone-core' ), 'slug' => 'games' ),
+				array( 'label' => __( 'Events', 'never-alone-core' ), 'slug' => 'events' ),
+			),
+			__( 'Players', 'never-alone-core' ) => array(
+				array( 'label' => __( 'Find Players', 'never-alone-core' ), 'slug' => 'find-players' ),
+				array( 'label' => __( 'Friends', 'never-alone-core' ), 'slug' => 'friends' ),
+				array( 'label' => __( 'Match Profile', 'never-alone-core' ), 'slug' => 'match-profile' ),
+				array( 'label' => __( 'Rewards', 'never-alone-core' ), 'slug' => 'rewards' ),
+			),
+			__( 'Creators & Gear', 'never-alone-core' ) => array(
+				array( 'label' => __( 'Creator Hub', 'never-alone-core' ), 'slug' => 'creator-hub' ),
+				array( 'label' => __( 'Streamer Program', 'never-alone-core' ), 'slug' => 'streamer-program' ),
+				array( 'label' => __( 'Creator Application', 'never-alone-core' ), 'slug' => 'creator-application' ),
+				array( 'label' => __( 'Featured Streamers', 'never-alone-core' ), 'slug' => 'featured-streamers' ),
+				array( 'label' => __( 'Gear', 'never-alone-core' ), 'slug' => 'gear' ),
+			),
+			__( 'Help & Rules', 'never-alone-core' ) => array(
+				array( 'label' => __( 'Support', 'never-alone-core' ), 'slug' => 'support' ),
+				array( 'label' => __( 'Community Guidelines', 'never-alone-core' ), 'slug' => 'community-guidelines' ),
+				array( 'label' => __( 'Points Rules', 'never-alone-core' ), 'slug' => 'points-rules' ),
+				array( 'label' => __( 'Streamer Rules', 'never-alone-core' ), 'slug' => 'streamer-rules' ),
+				array( 'label' => __( 'Terms of Service', 'never-alone-core' ), 'slug' => 'terms-of-service' ),
+			),
+		);
+
+		ob_start();
+		?>
+		<section class="na-sitemap-page na-html-sitemap">
+			<div class="na-sitemap-shell">
+				<header class="na-sitemap-hero">
+					<p class="na-sitemap-kicker"><?php esc_html_e( 'Site Map', 'never-alone-core' ); ?></p>
+					<h1><?php esc_html_e( 'Find Your Way Around Never Alone', 'never-alone-core' ); ?></h1>
+					<p><?php esc_html_e( 'Browse public hubs, player tools, creator pages, gear, and support links.', 'never-alone-core' ); ?></p>
+				</header>
+				<div class="na-sitemap-grid">
+					<?php foreach ( $groups as $group_title => $items ) : ?>
+						<section class="na-sitemap-card">
+							<h2><?php echo esc_html( (string) $group_title ); ?></h2>
+							<ul>
+								<?php foreach ( $items as $item ) : ?>
+									<?php
+									$url = '';
+									if ( ! empty( $item['url'] ) ) {
+										$url = esc_url_raw( (string) $item['url'] );
+									} elseif ( ! empty( $item['slug'] ) ) {
+										$page = get_page_by_path( sanitize_title( (string) $item['slug'] ), OBJECT, 'page' );
+										if ( $page instanceof WP_Post && 'publish' === $page->post_status ) {
+											$url = get_permalink( $page );
+										}
+									}
+									?>
+									<?php if ( $url ) : ?>
+										<li><a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( (string) $item['label'] ); ?></a></li>
+									<?php endif; ?>
+								<?php endforeach; ?>
+							</ul>
+						</section>
+					<?php endforeach; ?>
+				</div>
+			</div>
+		</section>
+		<?php
+		return (string) ob_get_clean();
+	}
 	public static function render_support_form_shortcode( $atts = array() ): string {
 		unset( $atts );
 
@@ -22740,7 +22851,7 @@ final class VR_Game_Lobby_Core {
 			'links'    => array(
 				'dashboard'        => home_url( '/dashboard/' ),
 				'fullDashboard'    => home_url( '/dashboard/' ),
-				'invite'           => home_url( '/invite/' ),
+				'invite'           => home_url( '/invite-friends/' ),
 				'matchProfile'     => home_url( '/match-profile/' ),
 				'playerMatches'    => home_url( '/matchmaking/' ),
 				'rewards'          => home_url( '/rewards/' ),
@@ -23074,7 +23185,7 @@ final class VR_Game_Lobby_Core {
 						const squads = Array.isArray(data.squads_preview) ? data.squads_preview : [];
 						const squadRows = squads.length
 							? '<div class="na-app-squad-card__list">' + squads.map(function (squad) {
-								return '<a href="' + escapeHtml(squad.url || links.mySquads || '#') + '"><strong>' + escapeHtml(squad.name || 'Squad') + '</strong><span>' + escapeHtml((squad.creator_hq_enabled ? 'Creator HQ · ' : '') + (squad.primary_game_label || 'Any Game') + ' · ' + (squad.member_count || 0) + ' members')</span></a>';
+								return '<a href="' + escapeHtml(squad.url || links.mySquads || '#') + '"><strong>' + escapeHtml(squad.name || 'Squad') + '</strong><span>' + escapeHtml((squad.creator_hq_enabled ? 'Creator HQ Â· ' : '') + (squad.primary_game_label || 'Any Game') + ' Â· ' + (squad.member_count || 0) + ' members')</span></a>';
 							}).join('') + '</div>'
 							: '<p class="na-mobile-app-muted">You have not created or joined a squad yet.</p>';
 						const squadActions = data.can_create_squad
@@ -26881,7 +26992,7 @@ private static function get_active_hangout_player_count( int $hangout_id, int $m
 							$role ? self::get_option_label( $role, self::get_event_registration_role_options() ) : '',
 						)
 					);
-					echo esc_html( $bits ? implode( ' · ', $bits ) : __( 'Event player', 'never-alone-core' ) );
+					echo esc_html( $bits ? implode( ' Â· ', $bits ) : __( 'Event player', 'never-alone-core' ) );
 					?>
 				</span>
 			</span>
@@ -28523,7 +28634,7 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 				'title'   => __( 'Friend tools are ready', 'never-alone-core' ),
 				'message' => __( 'Invite friends or search for players to build your squad list.', 'never-alone-core' ),
 				'links'   => array(
-					array( 'label' => __( 'Invite Friends', 'never-alone-core' ), 'url' => home_url( '/invite/' ) ),
+					array( 'label' => __( 'Invite Friends', 'never-alone-core' ), 'url' => home_url( '/invite-friends/' ) ),
 					array( 'label' => __( 'Friends', 'never-alone-core' ), 'url' => home_url( '/friends/' ), 'secondary' => true ),
 				),
 			),
@@ -30315,7 +30426,7 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 				'required' => true,
 				'content'  => self::get_dashboard_tab_widget_html( 'available-friends', __( 'Available Friends', 'never-alone-core' ), __( 'Friends who are ready to squad up.', 'never-alone-core' ), $available_friends_content )
 					. self::get_dashboard_tab_widget_html( 'find-players', __( 'Find Players', 'never-alone-core' ), __( 'Search and connect with players.', 'never-alone-core' ), $player_search_content )
-					. self::get_dashboard_tab_widget_html( 'invite-friends', __( 'Invite Friends', 'never-alone-core' ), __( 'Bring your squad into Never Alone.', 'never-alone-core' ), self::get_dashboard_cta_card_html( 'invite-friends', __( 'Invite your squad', 'never-alone-core' ), __( 'Share Never Alone with friends and bring them into your lobbies faster.', 'never-alone-core' ), array( array( 'label' => __( 'Invite Friends', 'never-alone-core' ), 'url' => home_url( '/invite/' ) ) ) ) ),
+					. self::get_dashboard_tab_widget_html( 'invite-friends', __( 'Invite Friends', 'never-alone-core' ), __( 'Bring your squad into Never Alone.', 'never-alone-core' ), self::get_dashboard_cta_card_html( 'invite-friends', __( 'Invite your squad', 'never-alone-core' ), __( 'Share Never Alone with friends and bring them into your lobbies faster.', 'never-alone-core' ), array( array( 'label' => __( 'Invite Friends', 'never-alone-core' ), 'url' => home_url( '/invite-friends/' ) ) ) ) ),
 			),
 			array(
 				'key'      => 'squads',
@@ -38894,7 +39005,7 @@ $default_hub = self::normalize_hub_type( $url_hub ?: $atts['hub'] );
 						<div class="na-single-lobby-action-links">
 							<a class="na-single-lobby-button" href="<?php echo esc_url( home_url( '/lobbies/' ) ); ?>"><?php esc_html_e( 'Back to Lobbies', 'never-alone-core' ); ?></a>
 							<?php if ( is_user_logged_in() ) : ?>
-								<a class="na-single-lobby-button" href="<?php echo esc_url( home_url( '/invite/' ) ); ?>"><?php esc_html_e( 'Invite Friends', 'never-alone-core' ); ?></a>
+								<a class="na-single-lobby-button" href="<?php echo esc_url( home_url( '/invite-friends/' ) ); ?>"><?php esc_html_e( 'Invite Friends', 'never-alone-core' ); ?></a>
 							<?php endif; ?>
 						</div>
 						<?php self::render_lobby_discord_debug( $post_id ); ?>
@@ -40294,7 +40405,7 @@ if ( self::current_user_can_manage_lobby( $post_id ) ) {
 			$parts[] = __( 'Discord Voice Ready', 'never-alone-core' );
 		}
 
-		return implode( ' · ', $parts );
+		return implode( ' Â· ', $parts );
 	}
 
 	private static function get_lobby_display_title( int $post_id ): string {
@@ -45672,7 +45783,6 @@ if ( self::current_user_can_manage_lobby( $post_id ) ) {
 						</option>
 					<?php endforeach; ?>
 				</optgroup>
-				<optgroup label="<?php esc_attr_e( 'Cross-Platform Lobby Hub', 'never-alone-core' ); ?>" data-hub-group="cross_platform">
 					<?php foreach ( self::get_cross_platform_game_options() as $option_value => $option_label ) : ?>
 						<option value="<?php echo esc_attr( $option_value ); ?>" data-hub="cross_platform" <?php selected( $value, $option_value ); ?>>
 							<?php echo esc_html( $option_label ); ?>
@@ -49307,7 +49417,7 @@ if ( self::current_user_can_manage_lobby( $post_id ) ) {
 			return $value;
 		}
 
-		$value = preg_replace( '/do not use the word\s+["“”\']?merch["“”\']?\.?/i', 'Use apparel, gear, accessories, products, and collection language.', (string) $value );
+		$value = preg_replace( '/do not use the word\s+["â€œâ€\']?merch["â€œâ€\']?\.?/i', 'Use apparel, gear, accessories, products, and collection language.', (string) $value );
 
 		return preg_replace( '/\bmerch(?:andise)?\b/i', 'gear', (string) $value );
 	}
@@ -51546,7 +51656,6 @@ if ( self::current_user_can_manage_lobby( $post_id ) ) {
 	private static function get_hub_type_options(): array {
 		return array(
 			'vr'             => __( 'VR Lobby Hub', 'never-alone-core' ),
-			'cross_platform' => __( 'Cross-Platform Lobby Hub', 'never-alone-core' ),
 		);
 	}
 

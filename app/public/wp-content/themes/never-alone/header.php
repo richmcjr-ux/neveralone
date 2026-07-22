@@ -152,7 +152,7 @@ $na_logged_in_fallback_menu = array(
 		'children' => array(
 			array( 'label' => __( 'Support', 'never-alone' ), 'url' => home_url( '/support/' ) ),
 			array( 'label' => __( 'Community Guidelines', 'never-alone' ), 'url' => home_url( '/community-guidelines/' ) ),
-			array( 'label' => __( 'Contact', 'never-alone' ), 'url' => home_url( '/contact/' ) ),
+			array( 'label' => __( 'Sitemap', 'never-alone' ), 'url' => home_url( '/sitemap/' ) ),
 			array( 'label' => __( 'Sitemap', 'never-alone' ), 'url' => home_url( '/sitemap/' ) ),
 			array( 'label' => __( 'Privacy Policy', 'never-alone' ), 'url' => home_url( '/privacy-policy/' ) ),
 			array( 'label' => __( 'Terms of Service', 'never-alone' ), 'url' => home_url( '/terms-of-service/' ) ),
@@ -182,7 +182,7 @@ $na_logged_out_fallback_menu = array(
 		'children' => array(
 			array( 'label' => __( 'Support', 'never-alone' ), 'url' => home_url( '/support/' ) ),
 			array( 'label' => __( 'Community Guidelines', 'never-alone' ), 'url' => home_url( '/community-guidelines/' ) ),
-			array( 'label' => __( 'Contact', 'never-alone' ), 'url' => home_url( '/contact/' ) ),
+			array( 'label' => __( 'Sitemap', 'never-alone' ), 'url' => home_url( '/sitemap/' ) ),
 			array( 'label' => __( 'Sitemap', 'never-alone' ), 'url' => home_url( '/sitemap/' ) ),
 		),
 	),

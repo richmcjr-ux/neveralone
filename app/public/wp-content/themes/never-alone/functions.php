@@ -554,12 +554,12 @@ if ( ! function_exists( 'never_alone_get_squad_finder_label' ) ) {
 
 /**
  * Recommended Never Alone pages:
- * Home /, VR Lobby Hub /vr-lobby-hub/, Cross-Platform Hub /cross-platform-hub/,
+ * Home /, VR Lobby Hub /vr-lobby-hub/, Cross-Platform Hub /cross-platform-lobby-hub/,
  * All Lobbies /lobbies/, Games /games/, Events /events/, Leaderboards /leaderboards/,
  * Avatars /avatars/, Community /community/, Dashboard /dashboard/, Friends /friends/,
  * Find Players /find-players/, Match Profile /match-profile/, Recommended Lobbies /recommended-lobbies/,
- * Create Lobby /create-lobby/, Invite Friends /invite/, Rewards /rewards/,
- * Streamer Program /streamer-program/, Support /support/, Contact /contact/,
+ * Create Lobby /create-lobby/, Invite Friends /invite-friends/, Rewards /rewards/,
+ * Streamer Program /streamer-program/, Support /support/, Sitemap /sitemap/,
  * Community Guidelines /community-guidelines/, Rewards Rules /rewards-rules/,
- * Privacy Policy /privacy-policy/, Terms of Service /terms/.
+ * Privacy Policy /privacy-policy/, Terms of Service /terms-of-service/.
  */

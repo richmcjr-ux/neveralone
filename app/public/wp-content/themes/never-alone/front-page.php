@@ -86,7 +86,7 @@ $game_cover_cards = array(
 		'subtitle' => __( 'Connect across devices', 'never-alone' ),
 		'image'    => 'cross-platform-card.webp',
 		'alt'      => __( 'Cross-Platform lobby card', 'never-alone' ),
-		'url'      => home_url( '/cross-platform-hub/' ),
+		'url'      => home_url( '/cross-platform-lobby-hub/' ),
 	),
 );
 
@@ -113,7 +113,7 @@ get_header();
 					<?php esc_html_e( 'Browse Lobbies', 'never-alone' ); ?> <span aria-hidden="true">&rarr;</span>
 				</a>
 				<a href="<?php echo esc_url( add_query_arg( 'hub', 'vr', home_url( '/create-lobby/' ) ) ); ?>" class="vr-btn">
-					<?php esc_html_e( 'Create VR Lobby', 'never-alone' ); ?> →
+					<?php esc_html_e( 'Create VR Lobby', 'never-alone' ); ?> â†’
 				</a>
 			</div>
 
@@ -231,11 +231,11 @@ get_header();
 				<option><?php esc_html_e( 'Madden NFL', 'never-alone' ); ?></option>
 				<option><?php esc_html_e( 'GTA Online', 'never-alone' ); ?></option>
 				<option><?php esc_html_e( 'Sea of Thieves', 'never-alone' ); ?></option>
-				<option><?php esc_html_e( 'No Manâ€™s Sky', 'never-alone' ); ?></option>
+				<option><?php esc_html_e( 'No ManÃ¢â‚¬â„¢s Sky', 'never-alone' ); ?></option>
 				<option><?php esc_html_e( 'Warframe', 'never-alone' ); ?></option>
 				<option><?php esc_html_e( 'Phasmophobia', 'never-alone' ); ?></option>
 				<option><?php esc_html_e( 'Lethal Company', 'never-alone' ); ?></option>
-				<option><?php esc_html_e( 'Baldurâ€™s Gate 3', 'never-alone' ); ?></option>
+				<option><?php esc_html_e( 'BaldurÃ¢â‚¬â„¢s Gate 3', 'never-alone' ); ?></option>
 				<option><?php esc_html_e( 'Counter-Strike 2', 'never-alone' ); ?></option>
 				<option><?php esc_html_e( 'Dota 2', 'never-alone' ); ?></option>
 				<option><?php esc_html_e( 'Valorant', 'never-alone' ); ?></option>
@@ -299,7 +299,7 @@ get_header();
 		array(
 			'class'   => 'na-featured-game-communities',
 			'title'   => __( 'Featured Game Communities', 'never-alone' ),
-			'url'     => home_url( '/communities/' ),
+			'url'     => home_url( '/games/' ),
 			'link'    => __( 'View All', 'never-alone' ),
 			'heading' => __( 'Game communities are loading in.', 'never-alone' ),
 			'text'    => __( 'Featured squads and game hubs will appear here once Never Alone Core is active.', 'never-alone' ),
@@ -310,7 +310,7 @@ get_header();
 	<section class="vr-panel vr-my-lobbies">
 		<div class="vr-panel-heading">
 			<h2><?php esc_html_e( 'My Lobby Dashboard', 'never-alone' ); ?></h2>
-			<a href="<?php echo esc_url( add_query_arg( 'hub', 'vr', home_url( '/create-lobby/' ) ) ); ?>"><?php esc_html_e( 'Create VR Lobby', 'never-alone' ); ?> →</a>
+			<a href="<?php echo esc_url( add_query_arg( 'hub', 'vr', home_url( '/create-lobby/' ) ) ); ?>"><?php esc_html_e( 'Create VR Lobby', 'never-alone' ); ?> â†’</a>
 		</div>
 		<?php echo do_shortcode( '[never_alone_lobby_dashboard]' ); ?>
 	</section>
@@ -323,7 +323,7 @@ get_header();
 			array(
 				'class'   => 'na-hangout-spaces',
 				'title'   => __( 'VR Hangout Spaces', 'never-alone' ),
-				'url'     => home_url( '/community/' ),
+				'url'     => home_url( '/vr-lobby-hub/' ),
 				'link'    => __( 'View All', 'never-alone' ),
 				'heading' => __( 'Hangout spaces are almost ready.', 'never-alone' ),
 				'text'    => __( 'Social VR rooms and chill community spaces will appear here soon.', 'never-alone' ),
