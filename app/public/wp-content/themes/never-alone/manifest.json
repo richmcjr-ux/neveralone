@@ -1,0 +1,48 @@
+{
+  "name": "Never Alone Gaming",
+  "short_name": "Never Alone",
+  "description": "A futuristic multiplayer lobby and squad-finder platform for VR and cross-platform games.",
+  "id": "/app/",
+  "start_url": "/app/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#050a18",
+  "theme_color": "#7c3cff",
+  "lang": "en-US",
+  "categories": ["games", "social", "entertainment"],
+  "orientation": "portrait",
+  "shortcuts": [
+    {
+      "name": "Open App",
+      "short_name": "App",
+      "url": "/app/",
+      "description": "Open the Never Alone squad hub."
+    },
+    {
+      "name": "Browse Lobbies",
+      "short_name": "Lobbies",
+      "url": "/lobbies/",
+      "description": "Find public VR and cross-platform lobbies."
+    },
+    {
+      "name": "Find Players",
+      "short_name": "Players",
+      "url": "/find-players/",
+      "description": "Find squadmates and gaming friends."
+    }
+  ],
+  "icons": [
+    {
+      "src": "/wp-content/themes/never-alone/assets/images/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/wp-content/themes/never-alone/assets/images/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
