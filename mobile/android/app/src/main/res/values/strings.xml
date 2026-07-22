@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Never Alone Gaming</string>
+    <string name="offline_title">Connection lost</string>
+    <string name="offline_message">Never Alone needs an internet connection. Check your network, then jump back in.</string>
+    <string name="retry_button">Retry</string>
+</resources>
