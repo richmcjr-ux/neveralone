@@ -82,6 +82,42 @@ Known auth/session risks to test on emulator/device:
 - Logout should be tested with the real site to confirm server-side auth cookies are expired before local cleanup runs.
 - Registration redirect behavior depends on the live WordPress registration flow.
 - Third-party OAuth/social login flows, if added later, may require a separate external-browser or Custom Tabs strategy.
+## Navigation / Deep Link Behavior
+
+Navigation/deep-link manual test checklist:
+
+`GOOGLE_PLAY_ANDROID_NAVIGATION_DEEPLINK_TESTS.md`
+
+Current Android navigation behavior:
+
+- Launches to `https://neveralonegaming.com/app/` by default.
+- Loads supported Never Alone HTTPS deep links from the launch intent into the WebView.
+- Handles new deep-link intents with `singleTask` launch mode and `onNewIntent()`.
+- Keeps `https://neveralonegaming.com/` and `https://www.neveralonegaming.com/` links inside the app WebView.
+- Routes off-domain URLs, `mailto:`, `tel:`, social links, and other external schemes to Android external handlers.
+- Shows a small in-app message if Android has no handler for an external link.
+- Moves the app to the background when Android Back is pressed on `/`, `/app/`, or `/dashboard/`.
+- Uses normal WebView back navigation from inner pages.
+- Preserves the logout cleanup from the auth/session pass so Back does not reveal stale protected pages after logout.
+- Uses the existing friendly offline/no-network view with Retry.
+
+Supported Android App Link paths in `AndroidManifest.xml`:
+
+- `/`
+- `/app/`
+- `/dashboard/`
+- `/lobbies/`
+- `/create-lobby/`
+- `/find-players/`
+- `/friends/`
+- `/squads/`
+- `/gear/`
+
+Current verification status:
+
+- Manifest includes `android:autoVerify="true"` for `neveralonegaming.com` app links.
+- Full verified Android App Links require `https://neveralonegaming.com/.well-known/assetlinks.json` with the final signing certificate fingerprint.
+- Do not guess the fingerprint. See `GOOGLE_PLAY_DIGITAL_ASSET_LINKS_NOTES.md`.
 ## Local Tool Verification
 
 From the repo root:
