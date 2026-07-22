@@ -3,6 +3,8 @@ build/
 */build/
 local.properties
 captures/
+.idea/
+*.iml
 *.apk
 *.aab
 *.apks
