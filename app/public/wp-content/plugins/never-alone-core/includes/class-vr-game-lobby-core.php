@@ -28642,7 +28642,7 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 				'title'   => __( 'No squad activity yet', 'never-alone-core' ),
 				'message' => __( 'Create a squad or join event squads to see activity here.', 'never-alone-core' ),
 				'links'   => array(
-					array( 'label' => __( 'Create Squad', 'never-alone-core' ), 'url' => home_url( '/squads/' ) ),
+					array( 'label' => __( 'Create Squad', 'never-alone-core' ), 'url' => home_url( '/create-squad/' ) ),
 					array( 'label' => __( 'Upcoming Events', 'never-alone-core' ), 'url' => home_url( '/events/' ), 'secondary' => true ),
 				),
 			),
@@ -30438,7 +30438,7 @@ public static function render_lobby_search_shortcode( $atts = array() ): string 
 				'content'  => self::get_dashboard_tab_widget_html( 'squad-invites', __( 'Squad Invites', 'never-alone-core' ), __( 'Event squad invites from friends.', 'never-alone-core' ), $squad_invites_content )
 					. self::get_dashboard_tab_widget_html( 'my-event-squads', __( 'My Event Squads', 'never-alone-core' ), __( 'Registered event squads and friend invites.', 'never-alone-core' ), $my_event_squads_content )
 					. self::get_dashboard_tab_widget_html( 'my-squads', __( 'My Squads', 'never-alone-core' ), __( 'Saved teams, recruiting, and squad tools.', 'never-alone-core' ), $my_squads_content )
-					. self::get_dashboard_tab_widget_html( 'squad-actions', __( 'Squad Actions', 'never-alone-core' ), __( 'Create squads or check the leaderboard.', 'never-alone-core' ), self::get_dashboard_cta_card_html( 'squad-actions', __( 'Build your squad', 'never-alone-core' ), __( 'Create a squad, review invites, and climb the squad leaderboard.', 'never-alone-core' ), array( array( 'label' => __( 'Create Squad', 'never-alone-core' ), 'url' => home_url( '/squads/' ) ), array( 'label' => __( 'Squad Leaderboard', 'never-alone-core' ), 'url' => home_url( '/squad-leaderboard/' ), 'secondary' => true ) ) ) ),
+					. self::get_dashboard_tab_widget_html( 'squad-actions', __( 'Squad Actions', 'never-alone-core' ), __( 'Create squads or check the leaderboard.', 'never-alone-core' ), self::get_dashboard_cta_card_html( 'squad-actions', __( 'Build your squad', 'never-alone-core' ), __( 'Create a squad, review invites, and climb the squad leaderboard.', 'never-alone-core' ), array( array( 'label' => __( 'Create Squad', 'never-alone-core' ), 'url' => home_url( '/create-squad/' ) ), array( 'label' => __( 'Squad Leaderboard', 'never-alone-core' ), 'url' => home_url( '/squad-leaderboard/' ), 'secondary' => true ) ) ) ),
 			),
 			array(
 				'key'      => 'rewards',
@@ -42698,7 +42698,9 @@ if ( self::current_user_can_manage_lobby( $post_id ) ) {
 				}
 			}
 			$result = 'invite_declined';
-		} elseif ( in_array( $action, array( 'update_squad', 'invite_member', 'match_invite_member', 'approve_request', 'reject_request', 'remove_member', 'promote_captain', 'demote_captain', 'disband_squad', 'register_event', 'unregister_event' ), true ) ) {
+		} elseif ( 'match_invite_member' === $action ) {
+			$result = self::process_manage_squad_action( $action, $squad_id, $user_id );
+		} elseif ( in_array( $action, array( 'update_squad', 'invite_member', 'approve_request', 'reject_request', 'remove_member', 'promote_captain', 'demote_captain', 'disband_squad', 'register_event', 'unregister_event' ), true ) ) {
 			if ( ! self::user_can_manage_squad( $user_id, $squad_id ) ) {
 				wp_safe_redirect( add_query_arg( 'na_squad_action_result', 'permission', $redirect_url ) );
 				exit;
@@ -42749,6 +42751,10 @@ if ( self::current_user_can_manage_lobby( $post_id ) ) {
 
 			if ( ! self::user_can_invite_matches_to_squads( $user_id ) ) {
 				return 'upgrade_required';
+			}
+
+			if ( ! self::user_can_manage_squad( $user_id, $squad_id ) ) {
+				return 'permission';
 			}
 
 			if ( ! $target_user_id || $target_user_id === $user_id || self::is_user_banned( $target_user_id ) ) {
