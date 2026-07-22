@@ -21,6 +21,7 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 public final class MainActivity extends Activity {
     private static final String APP_URL = "https://neveralonegaming.com/app/";
@@ -43,7 +44,18 @@ public final class MainActivity extends Activity {
         createErrorView();
         showWebView();
 
-        webView.loadUrl(APP_URL);
+        webView.loadUrl(getLaunchUrl(getIntent()));
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+
+        if (webView != null) {
+            showWebView();
+            webView.loadUrl(getLaunchUrl(intent));
+        }
     }
 
     @Override
@@ -156,12 +168,17 @@ public final class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (webView != null && isSafeRootPage(Uri.parse(webView.getUrl() == null ? APP_URL : webView.getUrl()))) {
+            moveTaskToBack(true);
+            return;
+        }
+
         if (webView != null && webView.canGoBack()) {
             webView.goBack();
             return;
         }
 
-        super.onBackPressed();
+        moveTaskToBack(true);
     }
 
     private final class NeverAloneWebViewClient extends WebViewClient {
@@ -209,23 +226,39 @@ public final class MainActivity extends Activity {
 
     private boolean handleNavigation(Uri uri) {
         String scheme = uri.getScheme();
-        String host = uri.getHost();
 
         if (scheme == null) {
             return false;
         }
 
-        if ("https".equalsIgnoreCase(scheme) && isAllowedHost(host)) {
+        if (isAllowedNeverAloneWebUri(uri)) {
             return false;
         }
 
+        return openExternalUri(uri);
+    }
+
+    private boolean openExternalUri(Uri uri) {
         Intent intent = new Intent(Intent.ACTION_VIEW, uri);
         try {
             startActivity(intent);
         } catch (ActivityNotFoundException ignored) {
-            // Leave the user in-app if Android has no handler for the external URL.
+            Toast.makeText(this, R.string.external_link_error, Toast.LENGTH_SHORT).show();
         }
         return true;
+    }
+
+    private String getLaunchUrl(Intent intent) {
+        Uri data = intent == null ? null : intent.getData();
+        if (data != null && isAllowedNeverAloneWebUri(data)) {
+            return data.toString();
+        }
+
+        return APP_URL;
+    }
+
+    private boolean isAllowedNeverAloneWebUri(Uri uri) {
+        return uri != null && "https".equalsIgnoreCase(uri.getScheme()) && isAllowedHost(uri.getHost());
     }
 
     private boolean isAllowedHost(String host) {
@@ -245,6 +278,23 @@ public final class MainActivity extends Activity {
         String action = uri.getQueryParameter("action");
 
         return WORDPRESS_LOGIN_PATH.equals(path) && "logout".equalsIgnoreCase(action);
+    }
+
+    private boolean isSafeRootPage(Uri uri) {
+        if (!isAllowedNeverAloneWebUri(uri)) {
+            return false;
+        }
+
+        String path = normalizePath(uri.getPath());
+        return "/".equals(path) || "/app/".equals(path) || "/dashboard/".equals(path);
+    }
+
+    private String normalizePath(String path) {
+        if (path == null || path.isEmpty()) {
+            return "/";
+        }
+
+        return path.endsWith("/") ? path : path + "/";
     }
 
     private void finishLogout(WebView view) {

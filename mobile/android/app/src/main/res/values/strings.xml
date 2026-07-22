@@ -4,4 +4,5 @@
     <string name="offline_title">Connection lost</string>
     <string name="offline_message">Never Alone needs an internet connection. Check your network, then jump back in.</string>
     <string name="retry_button">Retry</string>
+    <string name="external_link_error">No app can open that link.</string>
 </resources>
