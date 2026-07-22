@@ -26,3 +26,20 @@ vendor/
 *.7z
 *.tar
 *.gz
+# Android generated files and signing secrets
+mobile/android/.gradle/
+mobile/android/**/build/
+mobile/android/local.properties
+mobile/android/.idea/
+mobile/android/*.iml
+mobile/android/**/*.apk
+mobile/android/**/*.aab
+mobile/android/**/*.apks
+*.apk
+*.aab
+*.apks
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
